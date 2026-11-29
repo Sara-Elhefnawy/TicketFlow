@@ -1,6 +1,7 @@
 using TicketFlow.Reservations.Domain.Enums;
 using TicketFlow.Reservations.Domain.Events;
 using TicketFlow.SharedKernel;
+using TicketFlow.SharedKernel.Results;
 using TicketFlow.SharedKernel.ValueObjects;
 
 namespace TicketFlow.Reservations.Domain;
@@ -21,7 +22,7 @@ public sealed class Reservation : AggregateRoot<Guid>
     // The caller (repository or domain service) looks up which seats are held or sold and passes them in, so the rule still lives in the domain and stays easy to unit test.
     // WHY nowUtc is a parameter: the aggregate never calls DateTime.UtcNow itself.
     // Passing time in makes expiry testable without waiting 10 real minutes.
-    public static Reservation Hold(
+    public static Result<Reservation> Hold(
         Guid userId,
         Guid concertId,
         IReadOnlyCollection<SeatNumber> seats,
@@ -29,15 +30,15 @@ public sealed class Reservation : AggregateRoot<Guid>
         DateTime nowUtc)
     {
         if (seats.Count == 0)
-            throw new DomainException("Select at least one seat.");
+            return ReservationErrors.NoSeatsSelected;
 
         // The same seat twice in one request is a client mistake.
         // This works because SeatNumber has value equality.
         if (seats.Distinct().Count() != seats.Count)
-            throw new DomainException("Duplicate seats in request.");
+            return ReservationErrors.DuplicateSeats;
 
         if (seats.Any(unavailableSeats.Contains))
-            throw new DomainException("Seat is already held or sold.");
+            return ReservationErrors.SeatsUnavailable;
 
         var reservation = new Reservation
         {
@@ -52,35 +53,39 @@ public sealed class Reservation : AggregateRoot<Guid>
         reservation.Raise(new SeatsHeld(
             reservation.Id, concertId, userId, reservation.Seats, reservation.ExpiresAtUtc));
 
-        return reservation;
+        return Result<Reservation>.Ok(reservation);
     }
 
     // ">=" so the hold is expired exactly AT the 10 minute mark, not after.
     public bool IsExpired(DateTime nowUtc) => nowUtc >= ExpiresAtUtc;
 
     // Called by a background service that frees old holds.
-    public void Expire(DateTime nowUtc)
+    public Result Expire(DateTime nowUtc)
     {
         if (Status != ReservationStatus.Active)
-            return;
+            return Result.Ok();
 
         if (!IsExpired(nowUtc))
-            throw new DomainException("Reservation has not expired yet.");
+            return ReservationErrors.ReservationNotExpiredYet;
 
         Status = ReservationStatus.Expired;
         Raise(new ReservationExpired(Id, ConcertId, Seats));
+
+        return Result.Ok();
     }
 
-    public void Complete(DateTime nowUtc)
+    public Result Complete(DateTime nowUtc)
     {
         if (Status != ReservationStatus.Active)
-            throw new DomainException($"Cannot complete a reservation that is {Status}.");
+            return ReservationErrors.CannotCompleteNonActiveReservation;
 
         // Even if the background job hasn't run yet, a hold past its time must not be completable: otherwise someone could "buy" seats that may already have been given to another user.
         if (IsExpired(nowUtc))
-            throw new DomainException("Reservation has expired.");
+            return ReservationErrors.ReservationExpired;
 
         Status = ReservationStatus.Completed;
         Raise(new ReservationCompleted(Id, ConcertId, Seats));
+
+        return Result.Ok();
     }
 }
