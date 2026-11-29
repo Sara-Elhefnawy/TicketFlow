@@ -1,6 +1,7 @@
 using TicketFlow.Ordering.Domain.Enums;
 using TicketFlow.Ordering.Domain.Events;
 using TicketFlow.SharedKernel;
+using TicketFlow.SharedKernel.Results;
 using TicketFlow.SharedKernel.ValueObjects;
 
 namespace TicketFlow.Ordering.Domain;
@@ -18,10 +19,10 @@ public sealed class Order : AggregateRoot<Guid>
 
     private Order() {}
 
-    public static Order Create(Guid reservationId, Money total, DateTime paymentDeadlineUtc)
+    public static Result<Order> Create(Guid reservationId, Money total, DateTime paymentDeadlineUtc)
     {
         if (total.Amount <= 0)
-            throw new DomainException("Order total must be greater than zero.");
+            return OrderErrors.TotalLessThanZero;
 
         var order = new Order
         {
@@ -33,42 +34,49 @@ public sealed class Order : AggregateRoot<Guid>
         };
 
         order.Raise(new OrderCreated(order.Id, reservationId, total));
-        return order;
+
+        return Result<Order>.Ok(order);
     }
 
-    public void MarkPaid(DateTime nowUtc)
+    public Result MarkPaid(DateTime nowUtc)
     {
         if (Status != OrderStatus.Pending)
-            throw new DomainException($"Cannot pay an order that is {Status}.");
+            return OrderErrors.CannotPayNonPendingOrder;
 
         if (nowUtc >= PaymentDeadlineUtc)
-            throw new DomainException("Order has expired.");
+            return OrderErrors.PaymentDeadlinePassed;
 
         Status = OrderStatus.Paid;
         Raise(new OrderPaid(Id, ReservationId));
+
+        return Result.Ok();
     }
 
-    public void Cancel()
+    public Result Cancel()
     {
         if (Status == OrderStatus.Paid)
-            throw new DomainException("A paid order cannot be cancelled.");
+            return OrderErrors.CannotCancelPaidOrder;
 
         if (Status != OrderStatus.Pending)
-            throw new DomainException($"Cannot cancel an order that is {Status}.");
+            return OrderErrors.CannotCancelNonPendingOrder;
 
         Status = OrderStatus.Cancelled;
         Raise(new OrderCancelled(Id, ReservationId));
+
+        return Result.Ok();
     }
 
-    public void Expire(DateTime nowUtc)
+    public Result Expire(DateTime nowUtc)
     {
         if (Status != OrderStatus.Pending)
-            throw new DomainException($"Cannot expire an order that is {Status}.");
+            return OrderErrors.CannotExpireNonPendingOrder;
 
         if (nowUtc < PaymentDeadlineUtc)
-            throw new DomainException("Payment deadline has not passed yet.");
+            return OrderErrors.PaymentDeadlineNotPassed;
 
         Status = OrderStatus.Expired;
         Raise(new OrderExpired(Id, ReservationId));
+
+        return Result.Ok();
     }
 }

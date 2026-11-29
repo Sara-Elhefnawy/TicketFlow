@@ -1,7 +1,8 @@
 using TicketFlow.Reservations.Domain;
 using TicketFlow.Reservations.Domain.Enums;
 using TicketFlow.Reservations.Domain.Events;
-using TicketFlow.SharedKernel;
+using TicketFlow.SharedKernel.Errors;
+using TicketFlow.SharedKernel.Results;
 using TicketFlow.SharedKernel.ValueObjects;
 using Xunit;
 
@@ -12,7 +13,7 @@ public class ReservationTests
     private static readonly DateTime Now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
     private static SeatNumber Seat(int n) => new("A", n);
 
-    private static Reservation NewHold(params int[] seatNumbers) =>
+    private static Result<Reservation> NewHold(params int[] seatNumbers) =>
         Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), seatNumbers.Select(Seat).ToArray(),
             new HashSet<SeatNumber>(), // nothing unavailable
             Now);
@@ -23,9 +24,9 @@ public class ReservationTests
     {
         var r = NewHold(1, 2);
 
-        Assert.Equal(ReservationStatus.Active, r.Status);
-        Assert.Equal(Now.AddMinutes(10), r.ExpiresAtUtc);
-        Assert.IsType<SeatsHeld>(Assert.Single(r.DomainEvents));
+        Assert.Equal(ReservationStatus.Active, r.Value.Status);
+        Assert.Equal(Now.AddMinutes(10), r.Value.ExpiresAtUtc);
+        Assert.IsType<SeatsHeld>(Assert.Single(r.Value.DomainEvents));
     }
 
     // RULE: double hold. The seat is in the "unavailable" set (someone else
@@ -35,33 +36,50 @@ public class ReservationTests
     {
         var held = new HashSet<SeatNumber> { Seat(1) };
 
-        var ex = Assert.Throws<DomainException>(() =>
-            Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), [Seat(1)], held, Now));
+        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), [Seat(1)], held, Now);
 
-        Assert.Contains("already held or sold", ex.Message);
+        Assert.True(result.IsFailure);
+        Assert.Equal(ReservationErrors.SeatsUnavailable, result.Error);
+        Assert.Equal(ErrorType.Validation, result.Error?.Type);
+        Assert.Contains("already held or sold", result.Error?.Message);
     }
 
-    // RULE: sold seat. Also one bad seat among several good ones makes the whole hold fail (all or nothing).
+    // RULE: sold seat. One bad seat among several good ones makes the whole hold fail (all or nothing).
     [Fact]
-    public void Hold_throws_when_seat_is_already_sold()
+    public void Hold_fails_when_seat_is_already_sold()
     {
         var sold = new HashSet<SeatNumber> { Seat(2) };
 
-        Assert.Throws<DomainException>(() =>
-            Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), new[] { Seat(1), Seat(2) }, sold, Now));
+        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(),
+            new[] { Seat(1), Seat(2) }, sold, Now);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ReservationErrors.SeatsUnavailable, result.Error);
     }
 
     [Fact]
-    public void Hold_throws_on_duplicate_seats_in_request() => Assert.Throws<DomainException>(() => NewHold(1, 1));
+    public void Hold_fails_on_duplicate_seats_in_request()
+    {
+        var result = NewHold(1, 1);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ReservationErrors.DuplicateSeats, result.Error);
+    }
 
     [Fact]
-    public void Hold_throws_when_no_seats() => Assert.Throws<DomainException>(() => NewHold());
+    public void Hold_fails_when_no_seats()
+    {
+        var result = NewHold();
 
-    // RULE: expiry boundary. One tick (the smallest time unit) before 10 minutes it is still valid; at exactly 10 minutes it's expired.
+        Assert.True(result.IsFailure);
+        Assert.Equal(ReservationErrors.NoSeatsSelected, result.Error);
+    }
+
+    // RULE: expiry boundary. One tick before 10 minutes it is still valid; at exactly 10 minutes it's expired.
     [Fact]
     public void IsExpired_is_false_just_before_and_true_at_ten_minutes()
     {
-        var r = NewHold(1);
+        var r = NewHold(1).Value;
 
         Assert.False(r.IsExpired(Now.AddMinutes(10).AddTicks(-1)));
         Assert.True(r.IsExpired(Now.AddMinutes(10)));
@@ -69,28 +87,33 @@ public class ReservationTests
 
     // Expiring too early would free seats while the user is still paying.
     [Fact]
-    public void Expire_before_deadline_throws()
+    public void Expire_before_deadline_fails()
     {
-        var r = NewHold(1);
-        Assert.Throws<DomainException>(() => r.Expire(Now.AddMinutes(5)));
+        var r = NewHold(1).Value;
+
+        var result = r.Expire(Now.AddMinutes(5));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ReservationErrors.ReservationNotExpiredYet, result.Error);
     }
 
     [Fact]
     public void Expire_after_deadline_sets_status_and_raises_event()
     {
-        var r = NewHold(1);
+        var r = NewHold(1).Value;
 
-        r.Expire(Now.AddMinutes(10));
+        var result = r.Expire(Now.AddMinutes(10));
 
+        Assert.True(result.IsSuccess);
         Assert.Equal(ReservationStatus.Expired, r.Status);
         Assert.IsType<ReservationExpired>(r.DomainEvents.Last());
     }
 
-    // Proves the idempotency: a retried background job must not raise the event twice (that would free seats twice).
+    // Proves idempotency: a retried background job must not raise the event twice.
     [Fact]
     public void Expire_twice_does_not_raise_a_second_event()
     {
-        var r = NewHold(1);
+        var r = NewHold(1).Value;
         r.Expire(Now.AddMinutes(10));
         r.Expire(Now.AddMinutes(11));
 
@@ -100,29 +123,37 @@ public class ReservationTests
     [Fact]
     public void Complete_before_expiry_succeeds_and_raises_event()
     {
-        var r = NewHold(1);
+        var r = NewHold(1).Value;
 
-        r.Complete(Now.AddMinutes(9));
+        var result = r.Complete(Now.AddMinutes(9));
 
+        Assert.True(result.IsSuccess);
         Assert.Equal(ReservationStatus.Completed, r.Status);
         Assert.IsType<ReservationCompleted>(r.DomainEvents.Last());
     }
 
     // RULE: you can't complete a hold after its time ran out, even if the background job hasn't marked it Expired yet.
     [Fact]
-    public void Complete_after_expiry_throws()
+    public void Complete_after_expiry_fails()
     {
-        var r = NewHold(1);
-        Assert.Throws<DomainException>(() => r.Complete(Now.AddMinutes(10)));
+        var r = NewHold(1).Value;
+
+        var result = r.Complete(Now.AddMinutes(10));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ReservationErrors.ReservationExpired, result.Error);
     }
 
     // RULE: an already Expired reservation can't be completed.
     [Fact]
-    public void Complete_an_expired_reservation_throws()
+    public void Complete_an_expired_reservation_fails()
     {
-        var r = NewHold(1);
+        var r = NewHold(1).Value;
         r.Expire(Now.AddMinutes(10));
 
-        Assert.Throws<DomainException>(() => r.Complete(Now.AddMinutes(10)));
+        var result = r.Complete(Now.AddMinutes(10));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(ReservationErrors.CannotCompleteNonActiveReservation, result.Error);
     }
 }
