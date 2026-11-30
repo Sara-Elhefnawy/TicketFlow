@@ -8,10 +8,10 @@ namespace TicketFlow.Reservations.Domain;
 
 public sealed class Reservation : AggregateRoot<Guid>
 {
-    public static readonly TimeSpan HoldDuration = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan HoldDuration = TimeSpan.FromMinutes(10);
 
     public Guid UserId { get; private set; }
-    public Guid ConcertId { get; private set; }
+    public Guid EventId { get; private set; }
     public IReadOnlyList<SeatNumber> Seats { get; private set; } = new List<SeatNumber>();
     public DateTime ExpiresAtUtc { get; private set; }
     public ReservationStatus Status { get; private set; }
@@ -24,7 +24,7 @@ public sealed class Reservation : AggregateRoot<Guid>
     // Passing time in makes expiry testable without waiting 10 real minutes.
     public static Result<Reservation> Hold(
         Guid userId,
-        Guid concertId,
+        Guid eventId,
         IReadOnlyCollection<SeatNumber> seats,
         IReadOnlySet<SeatNumber> unavailableSeats,
         DateTime nowUtc)
@@ -44,14 +44,14 @@ public sealed class Reservation : AggregateRoot<Guid>
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            ConcertId = concertId,
+            EventId = eventId,
             Seats = seats.ToList(),
             ExpiresAtUtc = nowUtc + HoldDuration,
             Status = ReservationStatus.Active
         };
 
         reservation.Raise(new SeatsHeld(
-            reservation.Id, concertId, userId, reservation.Seats, reservation.ExpiresAtUtc));
+            reservation.Id, eventId, userId, reservation.Seats, reservation.ExpiresAtUtc));
 
         return Result<Reservation>.Ok(reservation);
     }
@@ -69,7 +69,7 @@ public sealed class Reservation : AggregateRoot<Guid>
             return ReservationErrors.ReservationNotExpiredYet;
 
         Status = ReservationStatus.Expired;
-        Raise(new ReservationExpired(Id, ConcertId, Seats));
+        Raise(new ReservationExpired(Id, EventId, Seats));
 
         return Result.Ok();
     }
@@ -84,7 +84,7 @@ public sealed class Reservation : AggregateRoot<Guid>
             return ReservationErrors.ReservationExpired;
 
         Status = ReservationStatus.Completed;
-        Raise(new ReservationCompleted(Id, ConcertId, Seats));
+        Raise(new ReservationCompleted(Id, EventId, Seats));
 
         return Result.Ok();
     }

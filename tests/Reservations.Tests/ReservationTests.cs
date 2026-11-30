@@ -10,13 +10,13 @@ namespace TicketFlow.Reservations.Tests;
 
 public class ReservationTests
 {
-    private static readonly DateTime Now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime _now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
     private static SeatNumber Seat(int n) => new("A", n);
 
     private static Result<Reservation> NewHold(params int[] seatNumbers) =>
         Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), seatNumbers.Select(Seat).ToArray(),
             new HashSet<SeatNumber>(), // nothing unavailable
-            Now);
+            _now);
 
     // Happy path: shows the expiry is exactly +10 minutes and that an event was recorded.
     [Fact]
@@ -25,7 +25,7 @@ public class ReservationTests
         var r = NewHold(1, 2);
 
         Assert.Equal(ReservationStatus.Active, r.Value.Status);
-        Assert.Equal(Now.AddMinutes(10), r.Value.ExpiresAtUtc);
+        Assert.Equal(_now.AddMinutes(10), r.Value.ExpiresAtUtc);
         Assert.IsType<SeatsHeld>(Assert.Single(r.Value.DomainEvents));
     }
 
@@ -36,11 +36,11 @@ public class ReservationTests
     {
         var held = new HashSet<SeatNumber> { Seat(1) };
 
-        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), [Seat(1)], held, Now);
+        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), [Seat(1)], held, _now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ReservationErrors.SeatsUnavailable, result.Error);
-        Assert.Equal(ErrorType.Validation, result.Error?.Type);
+        Assert.Equal(ErrorType.Conflict, result.Error?.Type);
         Assert.Contains("already held or sold", result.Error?.Message);
     }
 
@@ -51,7 +51,7 @@ public class ReservationTests
         var sold = new HashSet<SeatNumber> { Seat(2) };
 
         var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(),
-            new[] { Seat(1), Seat(2) }, sold, Now);
+            new[] { Seat(1), Seat(2) }, sold, _now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ReservationErrors.SeatsUnavailable, result.Error);
@@ -81,8 +81,8 @@ public class ReservationTests
     {
         var r = NewHold(1).Value;
 
-        Assert.False(r.IsExpired(Now.AddMinutes(10).AddTicks(-1)));
-        Assert.True(r.IsExpired(Now.AddMinutes(10)));
+        Assert.False(r.IsExpired(_now.AddMinutes(10).AddTicks(-1)));
+        Assert.True(r.IsExpired(_now.AddMinutes(10)));
     }
 
     // Expiring too early would free seats while the user is still paying.
@@ -91,7 +91,7 @@ public class ReservationTests
     {
         var r = NewHold(1).Value;
 
-        var result = r.Expire(Now.AddMinutes(5));
+        var result = r.Expire(_now.AddMinutes(5));
 
         Assert.True(result.IsFailure);
         Assert.Equal(ReservationErrors.ReservationNotExpiredYet, result.Error);
@@ -102,7 +102,7 @@ public class ReservationTests
     {
         var r = NewHold(1).Value;
 
-        var result = r.Expire(Now.AddMinutes(10));
+        var result = r.Expire(_now.AddMinutes(10));
 
         Assert.True(result.IsSuccess);
         Assert.Equal(ReservationStatus.Expired, r.Status);
@@ -114,8 +114,8 @@ public class ReservationTests
     public void Expire_twice_does_not_raise_a_second_event()
     {
         var r = NewHold(1).Value;
-        r.Expire(Now.AddMinutes(10));
-        r.Expire(Now.AddMinutes(11));
+        r.Expire(_now.AddMinutes(10));
+        r.Expire(_now.AddMinutes(11));
 
         Assert.Single(r.DomainEvents.OfType<ReservationExpired>());
     }
@@ -125,7 +125,7 @@ public class ReservationTests
     {
         var r = NewHold(1).Value;
 
-        var result = r.Complete(Now.AddMinutes(9));
+        var result = r.Complete(_now.AddMinutes(9));
 
         Assert.True(result.IsSuccess);
         Assert.Equal(ReservationStatus.Completed, r.Status);
@@ -138,7 +138,7 @@ public class ReservationTests
     {
         var r = NewHold(1).Value;
 
-        var result = r.Complete(Now.AddMinutes(10));
+        var result = r.Complete(_now.AddMinutes(10));
 
         Assert.True(result.IsFailure);
         Assert.Equal(ReservationErrors.ReservationExpired, result.Error);
@@ -149,9 +149,9 @@ public class ReservationTests
     public void Complete_an_expired_reservation_fails()
     {
         var r = NewHold(1).Value;
-        r.Expire(Now.AddMinutes(10));
+        r.Expire(_now.AddMinutes(10));
 
-        var result = r.Complete(Now.AddMinutes(10));
+        var result = r.Complete(_now.AddMinutes(10));
 
         Assert.True(result.IsFailure);
         Assert.Equal(ReservationErrors.CannotCompleteNonActiveReservation, result.Error);

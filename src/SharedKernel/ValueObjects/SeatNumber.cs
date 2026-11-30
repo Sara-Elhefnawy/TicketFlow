@@ -19,7 +19,6 @@ public sealed class SeatNumber : ValueObject
 
     public override string ToString() => $"{Row}{Number}";
 
-    // Returns NEW SeatNumber instead of changing this one (immutability).
     protected override IEnumerable<object?> GetEqualityComponents()
     {
         yield return Row;

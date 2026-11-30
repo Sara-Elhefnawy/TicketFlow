@@ -11,11 +11,8 @@ public static class ReservationErrors
         "Reservation.DuplicateSeats", "Duplicate seats in request.", ErrorType.Validation);
 
     public static readonly Error SeatsUnavailable = new("Reservation.SeatsUnavailable",
-        "One or more selected seats are already held or sold.", ErrorType.Validation);
-
-    public static readonly Error CannotExpireNonActiveReservation = new("Reservation.CannotExpireNonActiveReservation",
-        "Only an active reservation can be expired.", ErrorType.Validation);
-
+        "One or more selected seats are already held or sold.", ErrorType.Conflict);
+    
     public static readonly Error ReservationNotExpiredYet = new("Reservation.ReservationNotExpiredYet",
         "Reservation has not expired yet.", ErrorType.Validation);
 
