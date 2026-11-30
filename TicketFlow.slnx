@@ -1,29 +1,38 @@
 <Solution>
   <Folder Name="/src/" />
-  <Folder Name="/src/Catalog/">
-    <Project Path="src/Catalog/TicketFlow.Catalog.Domain.csproj" />
   </Folder>
-  <Folder Name="/src/Identity/">
-    <Project Path="src/Identity/TicketFlow.Identity.Domain.csproj" />
+  <Folder Name="/src/Catalog/" />
+  <Folder Name="/src/Catalog/Domain/">
+    <Project Path="src/Catalog/TicketFlow.Catalog.Domain/TicketFlow.Catalog.Domain.csproj" />
   </Folder>
-  <Folder Name="/src/Notifications/">
-    <Project Path="src/Notifications/TicketFlow.Notifications.Domain.csproj" />
   </Folder>
-  <Folder Name="/src/Ordering/">
-    <Project Path="src/Ordering/TicketFlow.Ordering.Domain.csproj" />
+  <Folder Name="/src/Identity/" />
+  <Folder Name="/src/Identity/Domain/">
+    <Project Path="src/Identity/TicketFlow.Identity.Domain/TicketFlow.Identity.Domain.csproj" />
   </Folder>
-  <Folder Name="/src/Payments/">
-    <Project Path="src/Payments/TicketFlow.Payments.Domain.csproj" />
+  <Folder Name="/src/Notifications/" />
+  <Folder Name="/src/Notifications/Domain/">
+    <Project Path="src/Notifications/TicketFlow.Notifications.Domain/TicketFlow.Notifications.Domain.csproj" />
   </Folder>
-  <Folder Name="/src/Reservations/">
-    <Project Path="src/Reservations/TicketFlow.Reservations.Domain.csproj" />
+  <Folder Name="/src/Ordering/" />
+  <Folder Name="/src/Ordering/Domain/">
+    <Project Path="src/Ordering/TicketFlow.Ordering.Domain/TicketFlow.Ordering.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Payments/" />
+  <Folder Name="/src/Payments/Domain/">
+    <Project Path="src/Payments/TicketFlow.Payments.Domain/TicketFlow.Payments.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Reservations/" />
+  <Folder Name="/src/Reservations/Domain/">
+    <Project Path="src/Reservations/TicketFlow.Reservations.Domain/TicketFlow.Reservations.Domain.csproj" />
+  </Folder>
   </Folder>
   <Folder Name="/src/SharedKernel/">
     <Project Path="src/SharedKernel/TicketFlow.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/Catalog.Tests/">
-    <Project Path="tests/TicketFlow.Catalog.Tests/TicketFlow.Catalog.Tests.csproj" />
+    <Project Path="tests/Catalog.Tests/TicketFlow.Catalog.Tests.csproj" />
   </Folder>
   <Folder Name="/tests/Ordering.Tests/">
     <Project Path="tests/Ordering.Tests/TicketFlow.Ordering.Tests.csproj" />
