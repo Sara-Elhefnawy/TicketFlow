@@ -22,7 +22,7 @@ public sealed class Order : AggregateRoot<Guid>
     public static Result<Order> Create(Guid reservationId, Money total, DateTime paymentDeadlineUtc)
     {
         if (total.Amount <= 0)
-            return OrderErrors.TotalLessThanZero;
+            return OrderErrors.TotalMustBePositive;
 
         var order = new Order
         {

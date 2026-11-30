@@ -12,10 +12,10 @@ public abstract class Result
     protected Result(bool isSuccess, ResultType resultType, Error? error = null)
     {
         if (isSuccess && error is not null)
-            throw new InvalidOperationException("Result is successful and cannot have error");
+            throw new InvalidOperationException("you can't read the error value of a failed result");
 
         if (!isSuccess && error is null)
-            throw new InvalidOperationException("Result is Failure and must have error");
+            throw new InvalidOperationException("you must have an error value of a failed result");
 
         IsSuccess = isSuccess;
         ResultType = resultType;

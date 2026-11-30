@@ -4,7 +4,7 @@ namespace TicketFlow.Ordering.Domain;
 
 public static class OrderErrors
 {
-    public static readonly Error TotalLessThanZero = new(
+    public static readonly Error TotalMustBePositive = new(
         "Order.InvalidTotal", "Order total must be greater than zero.", ErrorType.Validation);
 
     public static readonly Error CannotPayNonPendingOrder = new("Order.CannotPayNonPendingOrder",
