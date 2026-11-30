@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ordering\TicketFlow.Ordering.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Ordering\TicketFlow.Ordering.Domain\TicketFlow.Ordering.Domain.csproj" />
   </ItemGroup>
 
 </Project>

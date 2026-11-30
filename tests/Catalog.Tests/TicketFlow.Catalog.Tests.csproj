@@ -20,7 +20,8 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\Catalog\TicketFlow.Catalog.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Catalog\Domain\TicketFlow.Catalog.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Catalog\TicketFlow.Catalog.Domain\TicketFlow.Catalog.Domain.csproj" />
       <ProjectReference Include="..\..\src\SharedKernel\TicketFlow.SharedKernel.csproj" />
     </ItemGroup>
 
