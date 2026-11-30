@@ -22,6 +22,9 @@
     <Project Path="src/SharedKernel/TicketFlow.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/" />
+  <Folder Name="/tests/Catalog.Tests/">
+    <Project Path="tests/TicketFlow.Catalog.Tests/TicketFlow.Catalog.Tests.csproj" />
+  </Folder>
   <Folder Name="/tests/Ordering.Tests/">
     <Project Path="tests/Ordering.Tests/TicketFlow.Ordering.Tests.csproj" />
   </Folder>
