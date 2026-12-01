@@ -1,10 +1,14 @@
 <Solution>
   <Folder Name="/src/" />
+  <Folder Name="/src/Api/">
+    <Project Path="src/Api/TicketFlow.Api.csproj" />
   </Folder>
   <Folder Name="/src/Catalog/" />
   <Folder Name="/src/Catalog/Domain/">
     <Project Path="src/Catalog/TicketFlow.Catalog.Domain/TicketFlow.Catalog.Domain.csproj" />
   </Folder>
+  <Folder Name="/src/Catalog/Infrastructure/">
+    <Project Path="src/Catalog/TicketFlow.Catalog.Infrastructure/TicketFlow.Catalog.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Identity/" />
   <Folder Name="/src/Identity/Domain/">
@@ -31,6 +35,9 @@
     <Project Path="src/SharedKernel/TicketFlow.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/" />
+  <Folder Name="/tests/Arch.Tests/">
+    <Project Path="tests/Arch.Tests/TicketFlow.ArchTests.csproj" />
+  </Folder>
   <Folder Name="/tests/Catalog.Tests/">
     <Project Path="tests/Catalog.Tests/TicketFlow.Catalog.Tests.csproj" />
   </Folder>

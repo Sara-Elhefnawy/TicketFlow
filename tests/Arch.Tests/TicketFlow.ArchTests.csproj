@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.NET.Test.Sdk" />
+      <PackageReference Include="NetArchTest.Rules" />
+      <PackageReference Include="xunit" />
+      <PackageReference Include="xunit.runner.visualstudio">
+        <PrivateAssets>all</PrivateAssets>
+        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\src\Api\TicketFlow.Api.csproj" />
+      <ProjectReference Include="..\..\src\Catalog\TicketFlow.Catalog.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Identity\TicketFlow.Identity.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Notifications\TicketFlow.Notifications.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Ordering\TicketFlow.Ordering.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Payments\TicketFlow.Payments.Domain.csproj" />
+      <ProjectReference Include="..\..\src\Reservations\TicketFlow.Reservations.Domain.csproj" />
+      <ProjectReference Include="..\..\src\SharedKernel\TicketFlow.SharedKernel.csproj" />
+      <ProjectReference Include="..\Ordering.Tests\TicketFlow.Ordering.Tests.csproj" />
+      <ProjectReference Include="..\Reservations.Tests\TicketFlow.Reservations.Tests.csproj" />
+      <ProjectReference Include="..\SharedKernel.Tests\TicketFlow.SharedKernel.Tests.csproj" />
+      <ProjectReference Include="..\TicketFlow.Catalog.Tests\TicketFlow.Catalog.Tests.csproj" />
+    </ItemGroup>
+
+</Project>

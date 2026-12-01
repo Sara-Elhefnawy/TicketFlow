@@ -2,19 +2,21 @@ using TicketFlow.Reservations.Domain.Enums;
 using TicketFlow.Reservations.Domain.Events;
 using TicketFlow.SharedKernel;
 using TicketFlow.SharedKernel.Results;
-using TicketFlow.SharedKernel.ValueObjects;
 
 namespace TicketFlow.Reservations.Domain;
 
 public sealed class Reservation : AggregateRoot<Guid>
 {
     private static readonly TimeSpan HoldDuration = TimeSpan.FromMinutes(10);
+    private readonly List<ReservationSeat> _seats = [];
 
     public Guid UserId { get; private set; }
     public Guid EventId { get; private set; }
-    public IReadOnlyList<SeatNumber> Seats { get; private set; } = new List<SeatNumber>();
+    public IReadOnlyList<ReservationSeat> Seats => _seats;
     public DateTime ExpiresAtUtc { get; private set; }
     public ReservationStatus Status { get; private set; }
+
+    private List<Guid> SeatIds() => _seats.Select(s => s.SeatId).ToList();
 
     private Reservation() { }
 
@@ -25,19 +27,19 @@ public sealed class Reservation : AggregateRoot<Guid>
     public static Result<Reservation> Hold(
         Guid userId,
         Guid eventId,
-        IReadOnlyCollection<SeatNumber> seats,
-        IReadOnlySet<SeatNumber> unavailableSeats,
+        IReadOnlyCollection<Guid> seatIds,
+        IReadOnlySet<Guid> unavailableSeats,
         DateTime nowUtc)
     {
-        if (seats.Count == 0)
+        if (seatIds.Count == 0)
             return ReservationErrors.NoSeatsSelected;
 
         // The same seat twice in one request is a client mistake.
         // This works because SeatNumber has value equality.
-        if (seats.Distinct().Count() != seats.Count)
+        if (seatIds.Distinct().Count() != seatIds.Count)
             return ReservationErrors.DuplicateSeats;
 
-        if (seats.Any(unavailableSeats.Contains))
+        if (seatIds.Any(unavailableSeats.Contains))
             return ReservationErrors.SeatsUnavailable;
 
         var reservation = new Reservation
@@ -45,13 +47,15 @@ public sealed class Reservation : AggregateRoot<Guid>
             Id = Guid.NewGuid(),
             UserId = userId,
             EventId = eventId,
-            Seats = seats.ToList(),
             ExpiresAtUtc = nowUtc + HoldDuration,
             Status = ReservationStatus.Active
         };
 
+        foreach (var seatId in seatIds)
+            reservation._seats.Add(ReservationSeat.Create(reservation.Id, reservation.EventId, seatId));
+
         reservation.Raise(new SeatsHeld(
-            reservation.Id, eventId, userId, reservation.Seats, reservation.ExpiresAtUtc));
+            reservation.Id, eventId, userId, reservation.SeatIds(), reservation.ExpiresAtUtc));
 
         return Result<Reservation>.Ok(reservation);
     }
@@ -69,6 +73,8 @@ public sealed class Reservation : AggregateRoot<Guid>
             return ReservationErrors.ReservationNotExpiredYet;
 
         Status = ReservationStatus.Expired;
+        foreach (var seat in _seats)
+            seat.Release();
         Raise(new ReservationExpired(Id, EventId, Seats));
 
         return Result.Ok();
