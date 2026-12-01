@@ -1,3 +1,5 @@
+using TicketFlow.Catalog.Infrastructure.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCatalogModule(builder.Configuration);

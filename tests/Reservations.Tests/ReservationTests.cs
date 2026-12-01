@@ -3,7 +3,6 @@ using TicketFlow.Reservations.Domain.Enums;
 using TicketFlow.Reservations.Domain.Events;
 using TicketFlow.SharedKernel.Errors;
 using TicketFlow.SharedKernel.Results;
-using TicketFlow.SharedKernel.ValueObjects;
 using Xunit;
 
 namespace TicketFlow.Reservations.Tests;
@@ -11,14 +10,15 @@ namespace TicketFlow.Reservations.Tests;
 public class ReservationTests
 {
     private static readonly DateTime _now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
-    private static SeatNumber Seat(int n) => new("A", n);
+
+    // Same n always gives the same Guid, so tests stay readable and repeatable.
+    private static Guid SeatId(int n) => new(n, 0, 0, new byte[8]);
 
     private static Result<Reservation> NewHold(params int[] seatNumbers) =>
-        Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), seatNumbers.Select(Seat).ToArray(),
-            new HashSet<SeatNumber>(), // nothing unavailable
+        Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), seatNumbers.Select(SeatId).ToArray(),
+            new HashSet<Guid>(), // nothing unavailable
             _now);
 
-    // Happy path: shows the expiry is exactly +10 minutes and that an event was recorded.
     [Fact]
     public void Hold_sets_expiry_to_10_minutes_and_raises_event()
     {
@@ -29,14 +29,31 @@ public class ReservationTests
         Assert.IsType<SeatsHeld>(Assert.Single(r.Value.DomainEvents));
     }
 
-    // RULE: double hold. The seat is in the "unavailable" set (someone else
-    // holds it), so the hold must fail.
+    // One row per held seat, each one actively claiming it. The unique index relies on this.
     [Fact]
-    public void Hold_throws_when_seat_is_already_held()
+    public void Hold_creates_one_active_row_per_seat_with_the_event_id()
     {
-        var held = new HashSet<SeatNumber> { Seat(1) };
+        var eventId = Guid.NewGuid();
 
-        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), [Seat(1)], held, _now);
+        var r = Reservation.Hold(Guid.NewGuid(), eventId, [SeatId(1), SeatId(2)], new HashSet<Guid>(), _now).Value;
+
+        Assert.Equal(2, r.Seats.Count);
+        Assert.All(r.Seats, s =>
+        {
+            Assert.True(s.IsActive);
+            Assert.Equal(eventId, s.EventId);
+            Assert.Equal(r.Id, s.ReservationId);
+        });
+        Assert.Equal([SeatId(1), SeatId(2)], r.Seats.Select(s => s.SeatId));
+    }
+
+    // RULE: double hold. The seat is in the "unavailable" set, so the hold must fail.
+    [Fact]
+    public void Hold_fails_when_seat_is_already_held()
+    {
+        var held = new HashSet<Guid> { SeatId(1) };
+
+        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), [SeatId(1)], held, _now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ReservationErrors.SeatsUnavailable, result.Error);
@@ -44,14 +61,13 @@ public class ReservationTests
         Assert.Contains("already held or sold", result.Error?.Message);
     }
 
-    // RULE: sold seat. One bad seat among several good ones makes the whole hold fail (all or nothing).
+    // RULE: one bad seat among several good ones makes the whole hold fail (all or nothing).
     [Fact]
     public void Hold_fails_when_seat_is_already_sold()
     {
-        var sold = new HashSet<SeatNumber> { Seat(2) };
+        var sold = new HashSet<Guid> { SeatId(2) };
 
-        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(),
-            new[] { Seat(1), Seat(2) }, sold, _now);
+        var result = Reservation.Hold(Guid.NewGuid(), Guid.NewGuid(), new[] { SeatId(1), SeatId(2) }, sold, _now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(ReservationErrors.SeatsUnavailable, result.Error);
@@ -109,6 +125,17 @@ public class ReservationTests
         Assert.IsType<ReservationExpired>(r.DomainEvents.Last());
     }
 
+    // Expiring must free the seats, otherwise the filtered unique index would block them forever.
+    [Fact]
+    public void Expire_releases_every_seat()
+    {
+        var r = NewHold(1, 2).Value;
+
+        r.Expire(_now.AddMinutes(10));
+
+        Assert.All(r.Seats, s => Assert.False(s.IsActive));
+    }
+
     // Proves idempotency: a retried background job must not raise the event twice.
     [Fact]
     public void Expire_twice_does_not_raise_a_second_event()
@@ -130,6 +157,17 @@ public class ReservationTests
         Assert.True(result.IsSuccess);
         Assert.Equal(ReservationStatus.Completed, r.Status);
         Assert.IsType<ReservationCompleted>(r.DomainEvents.Last());
+    }
+
+    // A sold seat stays claimed, so completing must NOT release the rows.
+    [Fact]
+    public void Complete_keeps_seats_claimed()
+    {
+        var r = NewHold(1, 2).Value;
+
+        r.Complete(_now.AddMinutes(9));
+
+        Assert.All(r.Seats, s => Assert.True(s.IsActive));
     }
 
     // RULE: you can't complete a hold after its time ran out, even if the background job hasn't marked it Expired yet.

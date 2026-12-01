@@ -7,6 +7,8 @@
   <Folder Name="/src/Catalog/Domain/">
     <Project Path="src/Catalog/TicketFlow.Catalog.Domain/TicketFlow.Catalog.Domain.csproj" />
   </Folder>
+  <Folder Name="/src/Catalog/Infrastructure/">
+    <Project Path="src/Catalog/TicketFlow.Catalog.Infrastructure/TicketFlow.Catalog.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Identity/" />
   <Folder Name="/src/Identity/Domain/">

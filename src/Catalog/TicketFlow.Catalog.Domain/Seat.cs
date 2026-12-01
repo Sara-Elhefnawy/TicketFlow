@@ -1,14 +1,21 @@
 using TicketFlow.Catalog.Domain.Errors;
+using TicketFlow.SharedKernel;
 using TicketFlow.SharedKernel.Results;
 using TicketFlow.SharedKernel.ValueObjects;
 
 namespace TicketFlow.Catalog.Domain;
 
-public sealed class Seat
+public sealed class Seat : Entity<Guid>
 {
     public Guid VenueId { get; private set; }
-    public SeatNumber SeatNumber { get; private set; } = default!;
     public string Section { get; private set; } = default!;
+
+    // Stored as two real columns so SQL can filter, sort and index on them.
+    public string Row { get; private set; } = default!;
+    public int Number { get; private set; }
+
+    // Computed for the domain; EF ignores it.
+    public SeatNumber SeatNumber => new(Row, Number);
 
     private Seat() {}
 
@@ -22,9 +29,11 @@ public sealed class Seat
 
         var seat = new Seat
         {
+            Id = Guid.NewGuid(),
             VenueId =  venueId,
-            SeatNumber = seatNumber,
-            Section = section
+            Section = section,
+            Row = seatNumber.Row,
+            Number = seatNumber.Number
         };
 
         return seat;
