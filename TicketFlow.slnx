@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/" />
+  <Folder Name="/src/Api/">
+    <Project Path="src/Api/TicketFlow.Api.csproj" />
   </Folder>
   <Folder Name="/src/Catalog/" />
   <Folder Name="/src/Catalog/Domain/">
