@@ -1,8 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using TicketFlow.Catalog.Domain;
-using TicketFlow.Catalog.Domain.Enums;
 
 namespace TicketFlow.Catalog.Infrastructure.Persistence.Configurations;
 

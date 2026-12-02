@@ -26,6 +26,9 @@ dotnet_style_qualification_for_field = false:suggestion
 dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
 csharp_style_expression_bodied_methods = when_on_single_line:suggestion
 
+[**/Migrations/*.cs]
+dotnet_diagnostic.IDE0161.severity = none
+
 # Naming: private fields as _camelCase
 dotnet_naming_rule.private_fields_underscore.symbols = private_fields
 dotnet_naming_rule.private_fields_underscore.style = underscore_camel
