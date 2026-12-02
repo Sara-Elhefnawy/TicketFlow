@@ -35,7 +35,6 @@ public sealed class Reservation : AggregateRoot<Guid>
             return ReservationErrors.NoSeatsSelected;
 
         // The same seat twice in one request is a client mistake.
-        // This works because SeatNumber has value equality.
         if (seatIds.Distinct().Count() != seatIds.Count)
             return ReservationErrors.DuplicateSeats;
 
@@ -75,7 +74,7 @@ public sealed class Reservation : AggregateRoot<Guid>
         Status = ReservationStatus.Expired;
         foreach (var seat in _seats)
             seat.Release();
-        Raise(new ReservationExpired(Id, EventId, Seats));
+        Raise(new ReservationExpired(Id, EventId, SeatIds()));
 
         return Result.Ok();
     }
@@ -90,7 +89,7 @@ public sealed class Reservation : AggregateRoot<Guid>
             return ReservationErrors.ReservationExpired;
 
         Status = ReservationStatus.Completed;
-        Raise(new ReservationCompleted(Id, EventId, Seats));
+        Raise(new ReservationCompleted(Id, EventId, SeatIds()));
 
         return Result.Ok();
     }
