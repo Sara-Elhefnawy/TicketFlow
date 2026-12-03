@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ticketflow
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports: ["5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d ticketflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # for caching and short-lived data.
+  # In TicketFlow it fits things like fast seat-availability lookups or the 10-minute hold timer.
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  # the message broker.
+  # domain events (SeatsHeld, ReservationExpired, OrderPaid) are meant to travel between modules,
+  # This is where those messages will go the outbox pattern and RabbitMQ.
+  rabbitmq:
+    # a web page (usually port 15672) where you can see queues and messages.
+    # It makes learning RabbitMQ much easier, because you see what your code sent.
+    # It's the rabbitmq:3-management image tag.
+    image: rabbitmq:3-management  # UI on http://localhost:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports: ["5672:5672", "15672:15672"]
+volumes:
+  pgdata:
