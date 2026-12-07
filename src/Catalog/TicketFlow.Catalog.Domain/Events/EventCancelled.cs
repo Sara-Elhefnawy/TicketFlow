@@ -1,4 +1,4 @@
-using TicketFlow.SharedKernel;
+using TicketFlow.SharedKernel.DomainEvents;
 
 namespace TicketFlow.Catalog.Domain.Events;
 

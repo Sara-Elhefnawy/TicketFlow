@@ -1,4 +1,4 @@
-namespace TicketFlow.SharedKernel;
+namespace TicketFlow.SharedKernel.DomainEvents;
 
 // A domain event is a fact that already happened ("SeatsHeld", "OrderPaid").
 // record so it gives value equality and immutability for free

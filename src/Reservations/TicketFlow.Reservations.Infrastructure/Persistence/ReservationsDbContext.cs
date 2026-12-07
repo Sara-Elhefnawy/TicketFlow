@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TicketFlow.Reservations.Domain;
-using TicketFlow.SharedKernel;
+using TicketFlow.SharedKernel.DomainEvents;
 
 namespace TicketFlow.Reservations.Infrastructure.Persistence;
 

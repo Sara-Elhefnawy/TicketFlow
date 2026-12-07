@@ -12,6 +12,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
+      <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
       <ProjectReference Include="..\TicketFlow.Catalog.Domain\TicketFlow.Catalog.Domain.csproj" />
     </ItemGroup>
 

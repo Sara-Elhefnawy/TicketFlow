@@ -37,7 +37,8 @@
     <Project Path="src/Reservations/TicketFlow.Reservations.Infrastructure/TicketFlow.Reservations.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/SharedKernel/">
-    <Project Path="src/SharedKernel/TicketFlow.SharedKernel.csproj" />
+    <Project Path="src/SharedKernel/TicketFlow.SharedKernel.Infrastructure/TicketFlow.SharedKernel.Infrastructure.csproj" />
+    <Project Path="src/SharedKernel/TicketFlow.SharedKernel/TicketFlow.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/Arch.Tests/">
