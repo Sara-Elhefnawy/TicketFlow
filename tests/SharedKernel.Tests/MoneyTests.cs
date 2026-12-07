@@ -1,3 +1,4 @@
+using TicketFlow.SharedKernel.DomainEvents;
 using TicketFlow.SharedKernel.ValueObjects;
 using Xunit;
 

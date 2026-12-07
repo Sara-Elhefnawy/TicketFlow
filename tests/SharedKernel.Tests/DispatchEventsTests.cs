@@ -1,3 +1,4 @@
+using TicketFlow.SharedKernel.DomainEvents;
 using Xunit;
 
 namespace TicketFlow.SharedKernel.Tests;

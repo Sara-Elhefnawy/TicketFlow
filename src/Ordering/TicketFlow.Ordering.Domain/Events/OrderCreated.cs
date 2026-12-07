@@ -1,4 +1,4 @@
-using TicketFlow.SharedKernel;
+using TicketFlow.SharedKernel.DomainEvents;
 using TicketFlow.SharedKernel.ValueObjects;
 
 namespace TicketFlow.Ordering.Domain.Events;

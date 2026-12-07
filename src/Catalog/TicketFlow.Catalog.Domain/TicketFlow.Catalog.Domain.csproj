@@ -1,7 +1,8 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

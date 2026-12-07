@@ -24,7 +24,7 @@
       <ProjectReference Include="..\..\src\Ordering\TicketFlow.Ordering.Domain.csproj" />
       <ProjectReference Include="..\..\src\Payments\TicketFlow.Payments.Domain.csproj" />
       <ProjectReference Include="..\..\src\Reservations\TicketFlow.Reservations.Domain.csproj" />
-      <ProjectReference Include="..\..\src\SharedKernel\TicketFlow.SharedKernel.csproj" />
+      <ProjectReference Include="..\..\src\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
       <ProjectReference Include="..\Ordering.Tests\TicketFlow.Ordering.Tests.csproj" />
       <ProjectReference Include="..\Reservations.Tests\TicketFlow.Reservations.Tests.csproj" />
       <ProjectReference Include="..\SharedKernel.Tests\TicketFlow.SharedKernel.Tests.csproj" />

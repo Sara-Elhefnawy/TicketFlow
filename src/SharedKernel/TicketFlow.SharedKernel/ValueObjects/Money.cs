@@ -1,3 +1,5 @@
+using TicketFlow.SharedKernel.DomainEvents;
+
 namespace TicketFlow.SharedKernel.ValueObjects;
 
 public sealed class Money : ValueObject

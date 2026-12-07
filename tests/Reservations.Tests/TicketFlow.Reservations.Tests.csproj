@@ -17,6 +17,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Reservations\TicketFlow.Reservations.Domain.csproj" />
     <ProjectReference Include="..\..\src\Reservations\TicketFlow.Reservations.Domain\TicketFlow.Reservations.Domain.csproj" />
+    <ProjectReference Include="..\..\src\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
   </ItemGroup>
 
 </Project>

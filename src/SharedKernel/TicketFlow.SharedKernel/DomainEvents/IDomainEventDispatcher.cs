@@ -1,4 +1,4 @@
-namespace TicketFlow.SharedKernel;
+namespace TicketFlow.SharedKernel.DomainEvents;
 
 // The domain only declares WHAT it needs ("something that can publish events").
 // It doesn't know HOW: in-memory handlers, MediatR, outbox + RabbitMQ... That decision belongs to the infrastructure layer.

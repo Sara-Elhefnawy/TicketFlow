@@ -1,3 +1,5 @@
+using TicketFlow.SharedKernel.DomainEvents;
+
 namespace TicketFlow.SharedKernel;
 
 // An aggregate root is the "front door" of a cluster of objects that must stay consistent together.

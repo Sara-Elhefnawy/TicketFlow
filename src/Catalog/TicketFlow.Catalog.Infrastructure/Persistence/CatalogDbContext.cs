@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using TicketFlow.Catalog.Domain;
-using TicketFlow.SharedKernel;
+using TicketFlow.SharedKernel.DomainEvents;
 
 namespace TicketFlow.Catalog.Infrastructure.Persistence;
 
