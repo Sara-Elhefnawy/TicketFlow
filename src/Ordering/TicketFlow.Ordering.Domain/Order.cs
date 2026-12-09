@@ -21,8 +21,14 @@ public sealed class Order : AggregateRoot<Guid>
 
     public static Result<Order> Create(Guid reservationId, Money total, DateTime paymentDeadlineUtc)
     {
+        if (reservationId == Guid.Empty)
+            return OrderErrors.InvalidReservationId;
+
         if (total.Amount <= 0)
             return OrderErrors.TotalMustBePositive;
+
+        if (paymentDeadlineUtc <= DateTime.UtcNow)
+            return OrderErrors.InvalidPaymentDeadline;
 
         var order = new Order
         {
@@ -35,7 +41,7 @@ public sealed class Order : AggregateRoot<Guid>
 
         order.Raise(new OrderCreated(order.Id, reservationId, total));
 
-        return Result<Order>.Ok(order);
+        return Result<Order>.Created(order);
     }
 
     public Result MarkPaid(DateTime nowUtc)
@@ -49,7 +55,7 @@ public sealed class Order : AggregateRoot<Guid>
         Status = OrderStatus.Paid;
         Raise(new OrderPaid(Id, ReservationId));
 
-        return Result.Ok();
+        return Result.NoContent();
     }
 
     public Result Cancel()
@@ -63,7 +69,7 @@ public sealed class Order : AggregateRoot<Guid>
         Status = OrderStatus.Cancelled;
         Raise(new OrderCancelled(Id, ReservationId));
 
-        return Result.Ok();
+        return Result.NoContent();
     }
 
     public Result Expire(DateTime nowUtc)
