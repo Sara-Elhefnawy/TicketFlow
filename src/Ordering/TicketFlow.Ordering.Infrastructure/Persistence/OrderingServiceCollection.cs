@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TicketFlow.Ordering.Application;
+using TicketFlow.Ordering.Application.Abstractions;
+using TicketFlow.Ordering.Infrastructure.Lookups;
 
 namespace TicketFlow.Ordering.Infrastructure.Persistence;
 
@@ -17,6 +20,11 @@ public static class OrderingServiceCollection
                 npgsqlOptions =>
                     npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", OrderingDbContext.Schema));
         });
+
+        services.AddScoped<IOrderingDbContext>(sp => sp.GetRequiredService<OrderingDbContext>());
+
+        services.AddScoped<IReservationLookup, FakeReservationLookup>();
+
 
         return services;
     }

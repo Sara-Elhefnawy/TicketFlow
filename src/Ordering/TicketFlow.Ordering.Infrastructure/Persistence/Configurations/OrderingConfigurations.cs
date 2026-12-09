@@ -21,5 +21,7 @@ public sealed class OrderingConfigurations : IEntityTypeConfiguration<Order>
             money.Property(m => m.Amount).HasColumnName("total_amount").HasPrecision(18, 2).IsRequired();
             money.Property(m => m.Currency).HasColumnName("total_currency").HasMaxLength(3).IsRequired();
         });
+
+        builder.HasIndex(o => o.ReservationId).IsUnique();
     }
 }

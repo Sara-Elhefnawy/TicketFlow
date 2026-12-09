@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TicketFlow.Ordering.Application;
 using TicketFlow.Ordering.Domain;
 using TicketFlow.SharedKernel.DomainEvents;
 
 namespace TicketFlow.Ordering.Infrastructure.Persistence;
 
-public sealed class OrderingDbContext(DbContextOptions<OrderingDbContext> options) : DbContext(options)
+public sealed class OrderingDbContext(DbContextOptions<OrderingDbContext> options) : DbContext(options), IOrderingDbContext
 {
     public const string Schema = "ordering";
 

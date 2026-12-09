@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\tests\SharedKernel.Tests\TicketFlow.SharedKernel.Tests.csproj" />
     <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
+    <ProjectReference Include="..\Application\TicketFlow.Ordering.Application\TicketFlow.Ordering.Application.csproj" />
     <ProjectReference Include="..\TicketFlow.Ordering.Domain\TicketFlow.Ordering.Domain.csproj" />
   </ItemGroup>
 

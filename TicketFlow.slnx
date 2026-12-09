@@ -19,6 +19,9 @@
     <Project Path="src/Notifications/TicketFlow.Notifications.Domain/TicketFlow.Notifications.Domain.csproj" />
   </Folder>
   <Folder Name="/src/Ordering/" />
+  <Folder Name="/src/Ordering/Application/">
+    <Project Path="src/Ordering/Application/TicketFlow.Ordering.Application/TicketFlow.Ordering.Application.csproj" />
+  </Folder>
   <Folder Name="/src/Ordering/Domain/">
     <Project Path="src/Ordering/TicketFlow.Ordering.Domain/TicketFlow.Ordering.Domain.csproj" />
   </Folder>
