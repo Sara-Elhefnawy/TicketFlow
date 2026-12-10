@@ -21,7 +21,7 @@ public sealed class Reservation : AggregateRoot<Guid>
     private Reservation() { }
 
     // WHY unavailableSeats is a parameter: one Reservation object can't see other reservations.
-    // The caller (repository or domain service) looks up which seats are held or sold and passes them in, so the rule still lives in the domain and stays easy to unit test.
+    // The handler looks up which seats are held or sold and passes them in, so the rule still lives in the domain and stays easy to unit test.
     // WHY nowUtc is a parameter: the aggregate never calls DateTime.UtcNow itself.
     // Passing time in makes expiry testable without waiting 10 real minutes.
     public static Result<Reservation> Hold(
@@ -72,7 +72,7 @@ public sealed class Reservation : AggregateRoot<Guid>
             return ReservationErrors.ReservationNotExpiredYet;
 
         Status = ReservationStatus.Expired;
-        foreach (var seat in _seats)
+        foreach (ReservationSeat seat in _seats)
             seat.Release();
         Raise(new ReservationExpired(Id, EventId, SeatIds()));
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TicketFlow.Reservations.Application;
 
 namespace TicketFlow.Reservations.Infrastructure.Persistence;
 
@@ -17,6 +18,8 @@ public static class ReservationServiceCollection
                 npgsqlOptions =>
                     npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", ReservationsDbContext.Schema));
         });
+
+        services.AddScoped<IReservationDbContext>(provider => provider.GetRequiredService<ReservationsDbContext>());
 
         return services;
     }

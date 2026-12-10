@@ -33,6 +33,9 @@
     <Project Path="src/Payments/TicketFlow.Payments.Domain/TicketFlow.Payments.Domain.csproj" />
   </Folder>
   <Folder Name="/src/Reservations/" />
+  <Folder Name="/src/Reservations/Application/">
+    <Project Path="src/Reservations/Application/TicketFlow.Reservations.Application/TicketFlow.Reservations.Application.csproj" />
+  </Folder>
   <Folder Name="/src/Reservations/Domain/">
     <Project Path="src/Reservations/TicketFlow.Reservations.Domain/TicketFlow.Reservations.Domain.csproj" />
   </Folder>
