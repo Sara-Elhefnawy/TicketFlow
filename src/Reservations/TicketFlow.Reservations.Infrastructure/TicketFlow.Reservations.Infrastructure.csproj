@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
+    <ProjectReference Include="..\Application\TicketFlow.Reservations.Application\TicketFlow.Reservations.Application.csproj" />
     <ProjectReference Include="..\TicketFlow.Reservations.Domain\TicketFlow.Reservations.Domain.csproj" />
   </ItemGroup>
 

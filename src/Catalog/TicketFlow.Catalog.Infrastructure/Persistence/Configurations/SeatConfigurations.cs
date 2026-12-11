@@ -16,8 +16,8 @@ public sealed class SeatConfigurations : IEntityTypeConfiguration<Seat>
         builder.Ignore(s => s.SeatNumber); // computed from Row + Number, not data
 
         builder.Property(s => s.VenueId).HasColumnName("venue_id").IsRequired();
-        builder.Property(s => s.Section).HasColumnName("section").HasMaxLength(128).IsRequired();
-        builder.Property(s => s.Row).HasColumnName("row").HasMaxLength(16).IsRequired();
+        builder.Property(s => s.Section).HasColumnName("section").HasMaxLength(Seat.SectionMaxLength).IsRequired();
+        builder.Property(s => s.Row).HasColumnName("row").HasMaxLength(Seat.RowMaxLength).IsRequired();
         builder.Property(s => s.Number).HasColumnName("number").IsRequired();
 
         builder.HasIndex(s => new { s.VenueId, s.Row, s.Number }).IsUnique().HasDatabaseName("ux_seats_venue_row_number");

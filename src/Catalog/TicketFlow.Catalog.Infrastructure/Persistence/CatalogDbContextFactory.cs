@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using Microsoft.Extensions.Configuration;
 
 namespace TicketFlow.Catalog.Infrastructure.Persistence;
 
@@ -7,13 +8,16 @@ public sealed class CatalogDbContextFactory : IDesignTimeDbContextFactory<Catalo
 {
     public CatalogDbContext CreateDbContext(string[] args)
     {
-        var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection") ??
-                               throw new InvalidOperationException("Default Connection string is missing");
+        IConfiguration configuration = new ConfigurationBuilder().AddUserSecrets("6b2b130d-b22e-441c-8710-c878817e11b4")
+            .AddEnvironmentVariables().Build();
+
+        var connectionString = configuration.GetConnectionString("DefaultConnection") ??
+                               throw new InvalidOperationException("Default Connection string is missing.");
 
         var optionsBuilder = new DbContextOptionsBuilder<CatalogDbContext>();
 
         optionsBuilder.UseNpgsql(connectionString,
-            npgsqlOptions => npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema));
+            npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema));
 
         return new CatalogDbContext(optionsBuilder.Options);
     }

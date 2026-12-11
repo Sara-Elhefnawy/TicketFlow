@@ -1,10 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using TicketFlow.Catalog.Application;
 using TicketFlow.Catalog.Domain;
 using TicketFlow.SharedKernel.DomainEvents;
 
 namespace TicketFlow.Catalog.Infrastructure.Persistence;
 
-public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options) : DbContext(options)
+public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options) : DbContext(options), ICatalogDbContext
 {
     public const string Schema = "catalog";
 

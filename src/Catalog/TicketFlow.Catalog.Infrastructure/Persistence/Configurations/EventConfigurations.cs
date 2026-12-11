@@ -12,8 +12,8 @@ public sealed class EventConfigurations : IEntityTypeConfiguration<Event>
 
         builder.Property(e => e.Id).HasColumnName("id").ValueGeneratedNever();
 
-        builder.Property(e => e.Title).HasColumnName("title").HasMaxLength(100).IsRequired();
-        builder.Property(e => e.Description).HasColumnName("description").HasMaxLength(255).IsRequired();
+        builder.Property(e => e.Title).HasColumnName("title").HasMaxLength(Event.TitleMaxLength).IsRequired();
+        builder.Property(e => e.Description).HasColumnName("description").HasMaxLength(Event.DescriptionMaxLength).IsRequired();
         builder.Property(e => e.VenueId).HasColumnName("venue_id").IsRequired();
         builder.Property(e => e.StartsAtUtc).HasColumnName("starts_at_utc").IsRequired();
         builder.Property(e => e.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(50).IsRequired();
@@ -27,7 +27,7 @@ public sealed class EventConfigurations : IEntityTypeConfiguration<Event>
             ep.HasKey(p => new { p.EventId, p.Section });
 
             ep.Property(p => p.EventId).HasColumnName("event_id");
-            ep.Property(p => p.Section).HasColumnName("section").HasMaxLength(100).IsRequired();
+            ep.Property(p => p.Section).HasColumnName("section").HasMaxLength(EventPrice.SectionMaxLength).IsRequired();
 
             ep.OwnsOne(p => p.Price, money =>
             {

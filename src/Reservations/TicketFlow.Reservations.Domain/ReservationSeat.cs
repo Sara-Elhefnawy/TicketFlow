@@ -10,8 +10,8 @@ public sealed class ReservationSeat
 
     private ReservationSeat() { }
 
-    public static ReservationSeat Create(Guid reservationId, Guid eventId, Guid seatId) =>
+    internal static ReservationSeat Create(Guid reservationId, Guid eventId, Guid seatId) =>
         new() { ReservationId = reservationId, EventId = eventId, SeatId = seatId, IsActive = true };
 
-    public void Release() => IsActive = false;
+    internal void Release() => IsActive = false;
 }
