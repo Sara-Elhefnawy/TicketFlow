@@ -24,19 +24,20 @@ public sealed class ReservationsDbContext(DbContextOptions<ReservationsDbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ReservationsDbContext).Assembly);
     }
 
-    public override async Task<int> SaveChangesAsync(CancellationToken ct = new CancellationToken())
+    public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {
         try
         {
             return await base.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException ex) when (IsUniqueConstraintViolation(ex))
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+                                           {
+                                               SqlState: PostgresErrorCodes.UniqueViolation,
+                                               ConstraintName: "ux_reservation_seats_event_seat_active"
+                                           })
         {
+
             throw new SeatAlreadyTakenException();
         }
     }
-
-    private static bool IsUniqueConstraintViolation(DbUpdateException ex) =>
-        ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
-
 }
