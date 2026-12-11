@@ -225,6 +225,57 @@ public sealed class CatalogTests
         Assert.Single(e.DomainEvents.OfType<EventCancelled>());
     }
 
+    // ---------- Finish ----------
+
+    [Fact]
+    public void finish_on_sale_event_after_start_time_succeeds()
+    {
+        var e = NewOnSaleEvent();
+
+        var result = e.Finish(_startsAt);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(EventStatus.Finished, e.Status);
+        Assert.Contains(e.DomainEvents, domainEvent => domainEvent is EventFinished);
+    }
+
+    [Fact]
+    public void finish_on_sale_event_before_start_time_returns_error()
+    {
+        var e = NewOnSaleEvent();
+
+        var result = e.Finish(_startsAt.AddMinutes(-1));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(EventErrors.CannotFinish, result.Error);
+        Assert.Equal(EventStatus.OnSale, e.Status);
+    }
+
+    [Fact]
+    public void finish_draft_event_returns_error()
+    {
+        var e = NewEvent();
+
+        var result = e.Finish(_startsAt);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(EventErrors.CannotFinish, result.Error);
+        Assert.Equal(EventStatus.Draft, e.Status);
+    }
+
+    [Fact]
+    public void finish_cancelled_event_returns_error()
+    {
+        var e = NewOnSaleEvent();
+        e.Cancel();
+
+        var result = e.Finish(_startsAt);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(EventErrors.CannotFinish, result.Error);
+        Assert.Equal(EventStatus.Cancelled, e.Status);
+    }
+
     // ---------- GetPrice ----------
 
     [Fact]
