@@ -9,6 +9,9 @@ namespace TicketFlow.Catalog.Domain;
 
 public sealed class Event : AggregateRoot<Guid>
 {
+    public const int TitleMaxLength = 100;
+    public const int DescriptionMaxLength = 255;
+
     private readonly List<EventPrice> _prices = [];
 
     public string Title { get; private set; } = default!;
@@ -32,8 +35,12 @@ public sealed class Event : AggregateRoot<Guid>
 
         if (string.IsNullOrWhiteSpace(title))
             return EventErrors.InvalidTitle;
+        if (title.Length > TitleMaxLength)
+            return EventErrors.InvalidTitle;
 
         if (string.IsNullOrWhiteSpace(description))
+            return EventErrors.InvalidDescription;
+        if (description.Length > DescriptionMaxLength)
             return EventErrors.InvalidDescription;
 
         if (venueId == Guid.Empty)
@@ -83,9 +90,9 @@ public sealed class Event : AggregateRoot<Guid>
         if (StartsAtUtc <= nowUtc)
             return EventErrors.InvalidStartDate;
 
-        Raise(new EventPublished(Id, VenueId));
-
         Status = EventStatus.OnSale;
+
+        Raise(new EventPublished(Id, VenueId));
 
         return Result.Ok();
     }
@@ -95,9 +102,23 @@ public sealed class Event : AggregateRoot<Guid>
         if (Status is EventStatus.Finished or EventStatus.Cancelled)
             return EventErrors.InvalidStatus;
 
+        Status = EventStatus.Cancelled;
+
         Raise(new EventCancelled(Id, VenueId));
 
-        Status = EventStatus.Cancelled;
+        return Result.Ok();
+    }
+
+    public Result Finish(DateTime nowUtc)
+    {
+        if (Status != EventStatus.OnSale)
+            return EventErrors.CannotFinish;
+
+        if (StartsAtUtc > nowUtc)
+            return EventErrors.CannotFinish;
+
+        Status = EventStatus.Finished;
+        Raise(new EventFinished(Id, VenueId));
 
         return Result.Ok();
     }
@@ -114,4 +135,3 @@ public sealed class Event : AggregateRoot<Guid>
         return found.Price;
     }
 }
-

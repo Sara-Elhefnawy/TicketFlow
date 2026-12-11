@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TicketFlow.Catalog.Application;
 
 namespace TicketFlow.Catalog.Infrastructure.Persistence;
 
@@ -15,6 +16,8 @@ public static class CatalogServiceCollection
         {
             options.UseNpgsql(connectionString, npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", CatalogDbContext.Schema));
         });
+
+        serviceCollection.AddScoped<ICatalogDbContext>(provider => provider.GetRequiredService<CatalogDbContext>());
 
         return serviceCollection;
     }

@@ -4,6 +4,9 @@
     <Project Path="src/Api/TicketFlow.Api.csproj" />
   </Folder>
   <Folder Name="/src/Catalog/" />
+  <Folder Name="/src/Catalog/Application/">
+    <Project Path="src/Catalog/Application/TicketFlow.Catalog.Application/TicketFlow.Catalog.Application.csproj" />
+  </Folder>
   <Folder Name="/src/Catalog/Domain/">
     <Project Path="src/Catalog/TicketFlow.Catalog.Domain/TicketFlow.Catalog.Domain.csproj" />
   </Folder>

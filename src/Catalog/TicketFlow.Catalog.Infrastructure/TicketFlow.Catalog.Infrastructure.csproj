@@ -8,11 +8,15 @@
 
     <ItemGroup>
       <PackageReference Include="Microsoft.EntityFrameworkCore" />
+      <PackageReference Include="Microsoft.Extensions.Configuration" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" />
+      <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" />
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     </ItemGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\..\SharedKernel\TicketFlow.SharedKernel\TicketFlow.SharedKernel.csproj" />
+      <ProjectReference Include="..\Application\TicketFlow.Catalog.Application\TicketFlow.Catalog.Application.csproj" />
       <ProjectReference Include="..\TicketFlow.Catalog.Domain\TicketFlow.Catalog.Domain.csproj" />
     </ItemGroup>
 

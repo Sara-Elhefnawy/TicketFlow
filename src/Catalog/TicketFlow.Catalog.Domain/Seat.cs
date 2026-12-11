@@ -7,6 +7,9 @@ namespace TicketFlow.Catalog.Domain;
 
 public sealed class Seat : Entity<Guid>
 {
+    public const int RowMaxLength = 16;
+    public const int SectionMaxLength = 100;
+
     public Guid VenueId { get; private set; }
     public string Section { get; private set; } = default!;
 
@@ -21,7 +24,12 @@ public sealed class Seat : Entity<Guid>
 
     public static Result<Seat> Create(Guid venueId, SeatNumber seatNumber, string section)
     {
+        if (seatNumber.Row.Length > RowMaxLength)
+            return SeatErrors.InvalidRow;
+
         if (string.IsNullOrWhiteSpace(section))
+            return SeatErrors.InvalidSection;
+        if (section.Length > SectionMaxLength)
             return SeatErrors.InvalidSection;
 
         if (venueId == Guid.Empty)
