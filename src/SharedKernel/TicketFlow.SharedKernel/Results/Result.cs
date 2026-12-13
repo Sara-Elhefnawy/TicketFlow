@@ -56,7 +56,7 @@ public sealed class Result<T> : Result
 
     public T Value => IsSuccess ? _value! : throw new InvalidOperationException("Result is successful and cannot have value");
 
-    public static Result<T> Ok(T value) => new Result<T>(value, true, ResultType.Ok);
+    public static Result<T> Ok(T value) => new (value, true, ResultType.Ok);
     public static Result<T> Created(T value) => new(value, true, ResultType.Created);
     public new static Result<T> NoContent() => new(default, true, ResultType.NoContent);
     public new static Result<T> BadRequest(Error error) => new(default, false, ResultType.BadRequest, error);

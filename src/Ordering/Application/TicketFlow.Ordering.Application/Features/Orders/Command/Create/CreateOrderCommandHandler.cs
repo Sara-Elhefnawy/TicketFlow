@@ -17,7 +17,7 @@ public sealed class CreateOrderCommandHandler(IOrderingDbContext dbContext, IRes
         if (await dbContext.Orders.AnyAsync(o => o.ReservationId == request.ReservationId, ct))
             return OrderErrors.AlreadyExists;
 
-        var order = Order.Create(request.ReservationId, reservation.Total, reservation.HoldExpiresAtUtc);
+        var order = Order.Create(request.ReservationId, reservation.Total, reservation.HoldExpiresAtUtc, DateTime.UtcNow);
         if (order.IsFailure)
             return order.Error!;
 

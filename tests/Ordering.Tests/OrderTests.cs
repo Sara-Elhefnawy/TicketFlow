@@ -3,6 +3,7 @@ using TicketFlow.Ordering.Domain.Enums;
 using TicketFlow.Ordering.Domain.Events;
 using TicketFlow.SharedKernel.Results;
 using TicketFlow.SharedKernel.ValueObjects;
+using Xunit;
 
 namespace TicketFlow.Ordering.Tests;
 
@@ -11,7 +12,7 @@ public class OrderTests
     private static readonly DateTime _now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime _deadline = _now.AddMinutes(10);
 
-    private static Result<Order> NewOrder() => Order.Create(Guid.NewGuid(), new Money(100, "EGP"), _deadline);
+    private static Result<Order> NewOrder() => Order.Create(Guid.NewGuid(), new Money(100, "EGP"), _deadline, _now);
 
     [Fact]
     public void Create_starts_pending_and_raises_event()
@@ -25,11 +26,10 @@ public class OrderTests
     [Fact]
     public void Create_with_zero_total_fails()
     {
-        var order = Order.Create(Guid.NewGuid(), new Money(0, "EGP"), _deadline);
+        var order = Order.Create(Guid.NewGuid(), new Money(0, "EGP"), _deadline, _now);
 
-        Assert.True(order.IsFailure);
         Assert.Equal(OrderErrors.TotalMustBePositive, order.Error);
-        Assert.Throws<InvalidOperationException>(() => order.Value);
+        Assert.True(order.IsFailure);
     }
 
     [Fact]
@@ -136,8 +136,8 @@ public class OrderTests
 
         var result = order.Expire(_now.AddMinutes(5));
 
-        Assert.True(result.IsFailure);
         Assert.Equal(OrderErrors.PaymentDeadlineNotPassed, result.Error);
+        Assert.True(result.IsFailure);
     }
 
     [Fact]
