@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reservations\Application\TicketFlow.Reservations.Application\TicketFlow.Reservations.Application.csproj" />
+    <ProjectReference Include="..\..\src\Reservations\TicketFlow.Reservations.Domain\TicketFlow.Reservations.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Reservations\TicketFlow.Reservations.Infrastructure\TicketFlow.Reservations.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
