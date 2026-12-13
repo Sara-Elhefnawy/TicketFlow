@@ -59,6 +59,9 @@
   <Folder Name="/tests/Reservations.Tests/">
     <Project Path="tests/Reservations.Tests/TicketFlow.Reservations.Tests.csproj" />
   </Folder>
+  <Folder Name="/tests/Reservations.IntegrationTests/">
+    <Project Path="tests/Reservations.IntegrationTests/TicketFlow.Reservations.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/tests/SharedKernel.Tests/">
     <Project Path="tests/SharedKernel.Tests/TicketFlow.SharedKernel.Tests.csproj" />
   </Folder>
