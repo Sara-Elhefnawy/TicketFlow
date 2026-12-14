@@ -56,6 +56,9 @@
   <Folder Name="/tests/Catalog.Tests/">
     <Project Path="tests/Catalog.Tests/TicketFlow.Catalog.Tests.csproj" />
   </Folder>
+  <Folder Name="/tests/Catalog.IntegrationTests/">
+    <Project Path="tests/Catalog.IntegrationTests/TicketFlow.Catalog.IntegrationTests.csproj" />
+  </Folder>
   <Folder Name="/tests/Ordering.IntegrationTests/">
     <Project Path="tests/Ordering.IntegrationTests/TicketFlow.Ordering.IntegrationTests.csproj" />
   </Folder>
