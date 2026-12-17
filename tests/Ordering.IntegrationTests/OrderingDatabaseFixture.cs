@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 using TicketFlow.Ordering.Infrastructure.Persistence;
+using TicketFlow.SharedKernel.DomainEvents;
+using TicketFlow.SharedKernel.Infrastructure.Interceptors;
 using Xunit;
 
 namespace TicketFlow.Ordering.IntegrationTests;
@@ -25,12 +27,12 @@ public sealed class OrderingDatabaseFixture : IAsyncLifetime
 
     // WHY a new DbContext each time: a fresh one reads what was really saved,
     // instead of reusing EF's in-memory cache.
-    public OrderingDbContext CreateDbContext()
+    public OrderingDbContext CreateDbContext(IDomainEventDispatcher? dispatcher = null)
     {
         var options = new DbContextOptionsBuilder<OrderingDbContext>()
             .UseNpgsql(_postgres.GetConnectionString(),
                 npgsql => npgsql.MigrationsHistoryTable("__EFMigrationsHistory", OrderingDbContext.Schema))
-            .Options;
+            .AddInterceptors(new SavedChangesInterceptor(dispatcher ?? new LoggingDomainEventDispatcher())).Options;
 
         return new OrderingDbContext(options);
     }
