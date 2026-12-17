@@ -6,7 +6,7 @@ namespace TicketFlow.SharedKernel;
 // Outside code only talks to the root (e.g. Order), never directly to things inside it.
 // That's what lets the root guarantee its own rules.
 // It also owns the list of domain events the aggregate raised.
-public abstract class AggregateRoot<TId> : Entity<TId> where TId : notnull
+public abstract class AggregateRoot<TId> : Entity<TId>, IAggregateRoot where TId : notnull
 {
     private readonly List<DomainEvent> _domainEvents = [];
 

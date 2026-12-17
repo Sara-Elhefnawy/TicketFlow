@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TicketFlow.Ordering.Application;
 using TicketFlow.Ordering.Application.Abstractions;
 using TicketFlow.Ordering.Infrastructure.Lookups;
+using TicketFlow.SharedKernel.Infrastructure.Interceptors;
 
 namespace TicketFlow.Ordering.Infrastructure.Persistence;
 
@@ -14,8 +15,10 @@ public static class OrderingServiceCollection
         var connectionString = configuration.GetConnectionString("DefaultConnection") ??
                                throw new InvalidOperationException("Default Connection string is missing");
 
-        services.AddDbContext<OrderingDbContext>(options =>
+        services.AddDbContext<OrderingDbContext>((serviceProvider, options) =>
         {
+            options.AddInterceptors(serviceProvider.GetRequiredService<SavedChangesInterceptor>());
+
             options.UseNpgsql(connectionString,
                 npgsqlOptions =>
                     npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", OrderingDbContext.Schema));
@@ -24,7 +27,6 @@ public static class OrderingServiceCollection
         services.AddScoped<IOrderingDbContext>(sp => sp.GetRequiredService<OrderingDbContext>());
 
         services.AddScoped<IReservationLookup, FakeReservationLookup>();
-
 
         return services;
     }
