@@ -81,6 +81,12 @@ public sealed class Result<T> : Result
         };
 }
 
+public sealed record PagedResult<T>(IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize)
+{
+    public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
+    public bool HasNextPage => PageNumber < TotalPages;
+}
+
 public sealed class SuccessResult(ResultType type) : Result(true, type)
 {
 }

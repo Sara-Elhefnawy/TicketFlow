@@ -1,7 +1,11 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TicketFlow.Catalog.Application;
+using TicketFlow.Catalog.Application.Abstractions;
+using TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
+using TicketFlow.Catalog.Infrastructure.Readers;
 using TicketFlow.SharedKernel.Infrastructure.Interceptors;
 
 namespace TicketFlow.Catalog.Infrastructure.Persistence;
@@ -21,6 +25,10 @@ public static class CatalogServiceCollection
         });
 
         services.AddScoped<ICatalogDbContext>(provider => provider.GetRequiredService<CatalogDbContext>());
+
+        services.AddValidatorsFromAssemblyContaining<GetAllEventsQuery>();
+
+        services.AddScoped<IEventReader, EventReader>();
 
         return services;
     }
