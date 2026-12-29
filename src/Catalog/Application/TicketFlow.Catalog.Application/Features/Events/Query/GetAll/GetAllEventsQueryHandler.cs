@@ -1,4 +1,4 @@
-using TicketFlow.Catalog.Application.Abstractions;
+using TicketFlow.Catalog.Application.Readers;
 using TicketFlow.SharedKernel.Results;
 
 namespace TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
