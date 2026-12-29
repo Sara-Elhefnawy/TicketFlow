@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TicketFlow.Catalog.Application;
-using TicketFlow.Catalog.Application.Abstractions;
 using TicketFlow.Catalog.Application.Features.Venues.Query.GetAll;
+using TicketFlow.Catalog.Application.Readers;
 using TicketFlow.SharedKernel.Results;
 
 namespace TicketFlow.Catalog.Infrastructure.Readers;

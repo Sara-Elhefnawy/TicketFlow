@@ -1,7 +1,7 @@
 using TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
 using TicketFlow.SharedKernel.Results;
 
-namespace TicketFlow.Catalog.Application.Abstractions;
+namespace TicketFlow.Catalog.Application.Readers;
 
 public interface IEventReader
 {

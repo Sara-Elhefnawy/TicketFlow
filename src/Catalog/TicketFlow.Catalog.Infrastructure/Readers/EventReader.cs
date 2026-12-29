@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using TicketFlow.Catalog.Application.Abstractions;
 using TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
+using TicketFlow.Catalog.Application.Readers;
 using TicketFlow.Catalog.Domain;
 using TicketFlow.Catalog.Domain.Enums;
 using TicketFlow.Catalog.Infrastructure.Persistence;

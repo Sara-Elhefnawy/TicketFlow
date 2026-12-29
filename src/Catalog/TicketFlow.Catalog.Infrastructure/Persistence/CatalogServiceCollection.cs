@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TicketFlow.Catalog.Application;
-using TicketFlow.Catalog.Application.Abstractions;
 using TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
+using TicketFlow.Catalog.Application.Readers;
 using TicketFlow.Catalog.Infrastructure.Readers;
 using TicketFlow.SharedKernel.Infrastructure.Interceptors;
 
