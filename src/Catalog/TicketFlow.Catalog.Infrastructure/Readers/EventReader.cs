@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using TicketFlow.Catalog.Application.Abstractions;
 using TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
+using TicketFlow.Catalog.Domain;
 using TicketFlow.Catalog.Domain.Enums;
 using TicketFlow.Catalog.Infrastructure.Persistence;
 using TicketFlow.SharedKernel.Results;
@@ -12,29 +13,25 @@ public sealed class EventReader(CatalogDbContext dbContext) : IEventReader
     public async Task<PagedResult<GetAllEventsQueryDTO>> GetAllEventsAsync(GetAllEventsQuery query,
         CancellationToken ct = default)
     {
-        // Inner join once, at the start. Every event has a venue, so no null fallback is needed.
-        var events =
-            from e in dbContext.Events.AsNoTracking()
-            join v in dbContext.Venues.AsNoTracking() on e.VenueId equals v.Id
-            select new { Event = e, VenueName = v.Name };
+        var events = dbContext.Events.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(query.Title))
-            events = events.Where(x => EF.Functions.ILike(x.Event.Title, $"%{query.Title.Trim()}%"));
+            events = events.Where(e => EF.Functions.ILike(e.Title, $"%{query.Title.Trim()}%"));
 
         if (query.VenueId is { } venueId)
-            events = events.Where(x => x.Event.VenueId == venueId);
+            events = events.Where(x => x.VenueId == venueId);
 
         if (query.Status is { } status)
-            events = events.Where(x => x.Event.Status == status);
+            events = events.Where(x => x.Status == status);
         else
-            events = events.Where(x => x.Event.Status != EventStatus.Draft);
+            events = events.Where(x => x.Status != EventStatus.Draft);
 
         if (query.StartDate is { } date)
         {
             // Range instead of .Date: it stays index-friendly, and Npgsql requires Kind=Utc for timestamptz.
             var from = DateTime.SpecifyKind(date.Date, DateTimeKind.Utc);
             var to = from.AddDays(1);
-            events = events.Where(x => x.Event.StartsAtUtc >= from && x.Event.StartsAtUtc < to);
+            events = events.Where(x => x.StartsAtUtc >= from && x.StartsAtUtc < to);
         }
 
         // Count BEFORE skip/take, using the same filters, otherwise total pages would be wrong.
@@ -42,22 +39,34 @@ public sealed class EventReader(CatalogDbContext dbContext) : IEventReader
 
         // Id as tie-breaker so two events at the same time never swap places between pages.
         var ordered = query.SortDescending == true
-            ? events.OrderByDescending(x => x.Event.StartsAtUtc).ThenByDescending(x => x.Event.Id)
-            : events.OrderBy(x => x.Event.StartsAtUtc).ThenBy(x => x.Event.Id);
+            ? events.OrderByDescending(x => x.StartsAtUtc).ThenByDescending(x => x.Id)
+            : events.OrderBy(x => x.StartsAtUtc).ThenBy(x => x.Id);
 
-        var items = await ordered
+        var page = ordered
             .Skip((query.EffectivePageNumber - 1) * query.EffectivePageSize)
-            .Take(query.EffectivePageSize)
-            .Select(x => new GetAllEventsQueryDTO(
-                x.Event.Id,
-                x.Event.Title,
-                x.Event.Description,
-                x.Event.StartsAtUtc,
-                x.VenueName,
-                x.Event.Status,
-                x.Event.Prices.Select(p => new EventPriceDto(p.Section, p.Price.Amount, p.Price.Currency)).ToList()))
-            .ToListAsync(ct);
+            .Take(query.EffectivePageSize);
 
-        return new PagedResult<GetAllEventsQueryDTO>(items, total, query.EffectivePageNumber, query.EffectivePageSize);
+        var result = await ProjectToDto(page).ToListAsync(ct);
+
+        return new PagedResult<GetAllEventsQueryDTO>(result, total, query.EffectivePageNumber, query.EffectivePageSize);
+    }
+
+    public async Task<GetAllEventsQueryDTO?> GetEventByIdAsync(Guid id, CancellationToken ct = default)
+    {
+        var events = dbContext.Events.AsNoTracking().Where(e => e.Id == id);
+
+        return await ProjectToDto(events).FirstOrDefaultAsync(ct);
+    }
+
+    private IQueryable<GetAllEventsQueryDTO> ProjectToDto(IQueryable<Event> events)
+    {
+        return events.Select(e => new GetAllEventsQueryDTO(
+            e.Id,
+            e.Title,
+            e.Description,
+            e.StartsAtUtc,
+            dbContext.Venues.Where(v => v.Id == e.VenueId).Select(v => v.Name).FirstOrDefault() ?? string.Empty,
+            e.Status,
+            e.Prices.Select(p => new EventPriceDto(p.Section, p.Price.Amount, p.Price.Currency)).ToList()));
     }
 }
