@@ -7,8 +7,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCatalogModule(builder.Configuration).AddOrderingModule(builder.Configuration).AddReservationModule(builder.Configuration).AddSharedKernelInfrastructure();
 
+builder.Services.AddFastEndpoints();
+
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.MapFastEndpoints();
 
 app.Run();
