@@ -30,6 +30,8 @@ public static class CatalogServiceCollection
         services.AddValidatorsFromAssemblyContaining<GetAllEventsQuery>();
 
         services.AddScoped<IEventReader, EventReader>();
+        services.AddScoped<IVenueReader, VenueReader>();
+        services.AddScoped<ISeatReader, SeatReader>();
 
         return services;
     }
