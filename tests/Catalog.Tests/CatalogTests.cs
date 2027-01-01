@@ -10,25 +10,25 @@ namespace TicketFlow.Catalog.Tests;
 
 public sealed class CatalogTests
 {
-    private static readonly DateTime _now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
-    private static readonly DateTime _startsAt = _now.AddDays(7);
+    private static readonly DateTime Now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime StartsAt = Now.AddDays(7);
 
     private static Money Price(decimal amount = 100) => new(amount, "EGP");
 
-    private static Event NewEvent() => Event.Create("title", "description", Guid.NewGuid(), _startsAt, _now).Value;
+    private static Event NewEvent() => Event.Create("title", "description", Guid.NewGuid(), StartsAt, Now).Value;
 
     private static Event NewOnSaleEvent()
     {
         var e = NewEvent();
         e.SetPrice("VIP", Price());
-        e.Publish(_now);
+        e.Publish(Now);
         return e;
     }
 
     [Fact]
     public void catalog_create_blank_title_should_error()
     {
-        var catalog = Event.Create( string.Empty, "description", Guid.NewGuid(), _now.AddMinutes(3), _now);
+        var catalog = Event.Create( string.Empty, "description", Guid.NewGuid(), Now.AddMinutes(3), Now);
 
         Assert.True(catalog.IsFailure);
         Assert.Equal(EventErrors.InvalidTitle, catalog.Error);
@@ -37,7 +37,7 @@ public sealed class CatalogTests
     [Fact]
     public void create_empty_venue_returns_error()
     {
-        var result = Event.Create("title", "description", Guid.Empty, _startsAt, _now);
+        var result = Event.Create("title", "description", Guid.Empty, StartsAt, Now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.InvalidVenueId, result.Error);
@@ -46,17 +46,17 @@ public sealed class CatalogTests
     [Fact]
     public void create_start_date_in_the_past_returns_error()
     {
-        var result = Event.Create("title", "description", Guid.NewGuid(), _now.AddDays(-1), _now);
+        var result = Event.Create("title", "description", Guid.NewGuid(), Now.AddDays(-1), Now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.InvalidStartDate, result.Error);
     }
 
-    // Boundary: "in the future" means starting exactly _now is also invalid.
+    // Boundary: "in the future" means starting exactly Now is also invalid.
     [Fact]
-    public void create_start_date_equal_to_now_returns_error()
+    public void create_start_date_equal_toNow_returns_error()
     {
-        var result = Event.Create("title", "description", Guid.NewGuid(), _now, _now);
+        var result = Event.Create("title", "description", Guid.NewGuid(), Now, Now);
 
         Assert.Equal(EventErrors.InvalidStartDate, result.Error);
     }
@@ -64,7 +64,7 @@ public sealed class CatalogTests
     [Fact]
     public void create_valid_event_starts_as_draft()
     {
-        var result = Event.Create("title", "description", Guid.NewGuid(), _startsAt, _now);
+        var result = Event.Create("title", "description", Guid.NewGuid(), StartsAt, Now);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(EventStatus.Draft, result.Value.Status);
@@ -103,7 +103,7 @@ public sealed class CatalogTests
     public void set_price_blank_section_keeps_existing_price()
     {
         var e = NewEvent();
-        e.SetPrice("VIP", Price(100));
+        e.SetPrice("VIP", Price());
 
         e.SetPrice("", Price(999));
 
@@ -115,7 +115,7 @@ public sealed class CatalogTests
     public void set_price_same_section_replaces_and_does_not_duplicate()
     {
         var e = NewEvent();
-        e.SetPrice("VIP", Price(100));
+        e.SetPrice("VIP", Price());
 
         e.SetPrice("vip ", Price(150)); // different case and a trailing space: still the same section
 
@@ -140,7 +140,7 @@ public sealed class CatalogTests
     {
         var e = NewEvent();
 
-        var result = e.Publish(_now);
+        var result = e.Publish(Now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.InvalidPriceList, result.Error);
@@ -155,7 +155,7 @@ public sealed class CatalogTests
         var e = NewEvent();
         e.SetPrice("VIP", Price());
 
-        var result = e.Publish(_startsAt.AddMinutes(minutesAfterStart));
+        var result = e.Publish(StartsAt.AddMinutes(minutesAfterStart));
 
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.InvalidStartDate, result.Error);
@@ -167,7 +167,7 @@ public sealed class CatalogTests
         var e = NewEvent();
         e.SetPrice("VIP", Price());
 
-        var result = e.Publish(_now);
+        var result = e.Publish(Now);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(EventStatus.OnSale, e.Status);
@@ -179,7 +179,7 @@ public sealed class CatalogTests
     {
         var e = NewOnSaleEvent();
 
-        var second = e.Publish(_now);
+        var second = e.Publish(Now);
 
         Assert.True(second.IsFailure);
         Assert.Equal(EventErrors.StatusMustBeDraft, second.Error);
@@ -232,7 +232,7 @@ public sealed class CatalogTests
     {
         var e = NewOnSaleEvent();
 
-        var result = e.Finish(_startsAt);
+        var result = e.Finish(StartsAt);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(EventStatus.Finished, e.Status);
@@ -244,7 +244,7 @@ public sealed class CatalogTests
     {
         var e = NewOnSaleEvent();
 
-        var result = e.Finish(_startsAt.AddMinutes(-1));
+        var result = e.Finish(StartsAt.AddMinutes(-1));
 
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.CannotFinish, result.Error);
@@ -256,7 +256,7 @@ public sealed class CatalogTests
     {
         var e = NewEvent();
 
-        var result = e.Finish(_startsAt);
+        var result = e.Finish(StartsAt);
 
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.CannotFinish, result.Error);
@@ -269,7 +269,7 @@ public sealed class CatalogTests
         var e = NewOnSaleEvent();
         e.Cancel();
 
-        var result = e.Finish(_startsAt);
+        var result = e.Finish(StartsAt);
 
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.CannotFinish, result.Error);

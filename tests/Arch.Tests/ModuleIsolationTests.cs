@@ -10,7 +10,7 @@ public sealed class ModuleIsolationTests
     public static IEnumerable<object[]> ModulePairs =>
         from a in ModuleMap.All from b in ModuleMap.All where a.Name != b.Name select new object[] { a, b };
 
-    [Theory(Skip = "App/Infrastructure projects not created yet.")]
+    [Theory]
     [MemberData(nameof(ModulePairs))]
     public void Module_should_not_depend_on_another_modules_layers(ModuleAssemblies module, ModuleAssemblies other)
     {

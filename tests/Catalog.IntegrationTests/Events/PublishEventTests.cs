@@ -18,7 +18,7 @@ public sealed class PublishEventTests(CatalogDatabaseFixture fixture) : IClassFi
         await SetPriceAsync(eventId, "VIP", 100m);
         await using var db = fixture.CreateDbContext();
 
-        var result = await new PublishEventCommandHandler(db).Handle(
+        var result = await new PublishEventCommandHandler(db, new PublishEventCommandValidator()).Handle(
             new PublishEventCommand(eventId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -30,7 +30,7 @@ public sealed class PublishEventTests(CatalogDatabaseFixture fixture) : IClassFi
     public async Task Fails_when_event_not_found()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new PublishEventCommandHandler(db).Handle(
+        var result = await new PublishEventCommandHandler(db, new PublishEventCommandValidator()).Handle(
             new PublishEventCommand(Guid.NewGuid()), CancellationToken.None);
         Assert.True(result.IsFailure);
         Assert.Equal(EventErrors.NotFound.Code, result.Error!.Code);
@@ -81,7 +81,7 @@ public sealed class PublishEventTests(CatalogDatabaseFixture fixture) : IClassFi
     private async Task AssertPublishFailureAsync(Guid eventId, SharedKernel.Errors.Error expected, EventStatus status)
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new PublishEventCommandHandler(db).Handle(
+        var result = await new PublishEventCommandHandler(db, new PublishEventCommandValidator()).Handle(
             new PublishEventCommand(eventId), CancellationToken.None);
         Assert.True(result.IsFailure);
         Assert.Equal(expected.Code, result.Error!.Code);
@@ -111,7 +111,7 @@ public sealed class PublishEventTests(CatalogDatabaseFixture fixture) : IClassFi
     private async Task<Guid> SeedVenueAsync()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new CreateVenueCommandHandler(db).Handle(
+        var result = await new CreateVenueCommandHandler(db, new CreateVenueCommandValidator()).Handle(
             new CreateVenueCommand("Arena", "Cairo", "Street"), CancellationToken.None);
         Assert.True(result.IsSuccess);
         return result.Value;

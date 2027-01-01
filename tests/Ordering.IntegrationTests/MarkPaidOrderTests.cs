@@ -15,7 +15,7 @@ public sealed class MarkPaidOrderTests(OrderingDatabaseFixture fixture) : IClass
         var orderId = await SeedAsync(OrderStatus.Pending);
 
         await using var db = fixture.CreateDbContext();
-        var result = await new MarkPaidCommandHandler(db).Handle(
+        var result = await new MarkPaidCommandHandler(db, new MarkPaidCommandValidator()).Handle(
             new MarkPaidCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -28,7 +28,7 @@ public sealed class MarkPaidOrderTests(OrderingDatabaseFixture fixture) : IClass
     public async Task Fails_when_order_not_found()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new MarkPaidCommandHandler(db).Handle(
+        var result = await new MarkPaidCommandHandler(db, new MarkPaidCommandValidator()).Handle(
             new MarkPaidCommand(Guid.NewGuid()), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -69,7 +69,7 @@ public sealed class MarkPaidOrderTests(OrderingDatabaseFixture fixture) : IClass
         }
 
         await using var verifyDb = fixture.CreateDbContext();
-        var result = await new MarkPaidCommandHandler(verifyDb).Handle(
+        var result = await new MarkPaidCommandHandler(verifyDb, new MarkPaidCommandValidator()).Handle(
             new MarkPaidCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -82,7 +82,7 @@ public sealed class MarkPaidOrderTests(OrderingDatabaseFixture fixture) : IClass
     private async Task AssertNonPendingAsync(Guid orderId, OrderStatus expectedStatus)
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new MarkPaidCommandHandler(db).Handle(
+        var result = await new MarkPaidCommandHandler(db, new MarkPaidCommandValidator()).Handle(
             new MarkPaidCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsFailure);

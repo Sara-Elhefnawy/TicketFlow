@@ -1,6 +1,7 @@
-using TicketFlow.Catalog.Infrastructure.Persistence;
-using TicketFlow.Ordering.Infrastructure.Persistence;
-using TicketFlow.Reservations.Infrastructure.Persistence;
+using FastEndpoints;
+using TicketFlow.Catalog.Infrastructure;
+using TicketFlow.Ordering.Infrastructure;
+using TicketFlow.Reservations.Infrastructure;
 using TicketFlow.SharedKernel.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);

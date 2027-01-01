@@ -1,10 +1,13 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TicketFlow.Reservations.Infrastructure.Persistence;
 using TicketFlow.Reservations.Application;
+using TicketFlow.Reservations.Application.Features.Reservations.Query.GetUnavailableSeats;
 using TicketFlow.SharedKernel.Infrastructure.Interceptors;
 
-namespace TicketFlow.Reservations.Infrastructure.Persistence;
+namespace TicketFlow.Reservations.Infrastructure;
 
 public static class ReservationServiceCollection
 {
@@ -23,6 +26,8 @@ public static class ReservationServiceCollection
         });
 
         services.AddScoped<IReservationDbContext>(provider => provider.GetRequiredService<ReservationsDbContext>());
+
+        services.AddValidatorsFromAssemblyContaining<GetUnavailableSeatsQuery>();
 
         return services;
     }

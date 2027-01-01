@@ -23,7 +23,7 @@ public sealed class FinishEventTests(CatalogDatabaseFixture fixture) : IClassFix
         }
 
         await using var verifyDb = fixture.CreateDbContext();
-        var result = await new FinishEventCommandHandler(verifyDb).Handle(
+        var result = await new FinishEventCommandHandler(verifyDb, new FinishEventCommandValidator()).Handle(
             new FinishEventCommand(eventId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -35,7 +35,7 @@ public sealed class FinishEventTests(CatalogDatabaseFixture fixture) : IClassFix
     public async Task Fails_when_event_not_found()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new FinishEventCommandHandler(db).Handle(
+        var result = await new FinishEventCommandHandler(db, new FinishEventCommandValidator()).Handle(
             new FinishEventCommand(Guid.NewGuid()), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -69,7 +69,7 @@ public sealed class FinishEventTests(CatalogDatabaseFixture fixture) : IClassFix
         }
         await using (var db = fixture.CreateDbContext())
         {
-            var first = await new FinishEventCommandHandler(db).Handle(
+            var first = await new FinishEventCommandHandler(db, new FinishEventCommandValidator()).Handle(
                 new FinishEventCommand(eventId), CancellationToken.None);
             Assert.True(first.IsSuccess);
         }
@@ -93,7 +93,7 @@ public sealed class FinishEventTests(CatalogDatabaseFixture fixture) : IClassFix
     private async Task AssertCannotFinishAsync(Guid eventId, EventStatus status)
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new FinishEventCommandHandler(db).Handle(
+        var result = await new FinishEventCommandHandler(db, new FinishEventCommandValidator()).Handle(
             new FinishEventCommand(eventId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -135,7 +135,7 @@ public sealed class FinishEventTests(CatalogDatabaseFixture fixture) : IClassFix
     private async Task<Guid> SeedVenueAsync()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new CreateVenueCommandHandler(db).Handle(
+        var result = await new CreateVenueCommandHandler(db, new CreateVenueCommandValidator()).Handle(
             new CreateVenueCommand("Arena", "Cairo", "Street"), CancellationToken.None);
         Assert.True(result.IsSuccess);
         return result.Value;

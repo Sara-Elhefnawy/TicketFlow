@@ -52,7 +52,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         var orderId = await SeedAsync(OrderStatus.Pending);
 
         await using var db = fixture.CreateDbContext(fakeDispatcher);
-        var result = await new CancelOrderCommandHandler(db).Handle(
+        var result = await new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(
             new CancelOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -66,7 +66,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
     public async Task Fails_when_order_not_found()
     {
         await using var db = fixture.CreateDbContext(fakeDispatcher);
-        var result = await new CancelOrderCommandHandler(db).Handle(
+        var result = await new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(
             new CancelOrderCommand(Guid.NewGuid()), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -79,7 +79,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         var orderId = await SeedAsync(OrderStatus.Paid);
 
         await using var db = fixture.CreateDbContext(fakeDispatcher);
-        var result = await new CancelOrderCommandHandler(db).Handle(
+        var result = await new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(
             new CancelOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -95,7 +95,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         var orderId = await SeedAsync(OrderStatus.Cancelled);
 
         await using var db = fixture.CreateDbContext(fakeDispatcher);
-        var result = await new CancelOrderCommandHandler(db).Handle(
+        var result = await new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(
             new CancelOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -111,7 +111,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         var orderId = await SeedAsync(OrderStatus.Expired);
 
         await using var db = fixture.CreateDbContext(fakeDispatcher);
-        var result = await new CancelOrderCommandHandler(db).Handle(
+        var result = await new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(
             new CancelOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -129,7 +129,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         var fake = new FakeDispatcher();
         await using var db = fixture.CreateDbContext(fake);
 
-        var result = await new CancelOrderCommandHandler(db).Handle(
+        var result = await new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(
             new CancelOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -150,7 +150,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         var fake = new FakeDispatcher();
         await using var db = fixture.CreateDbContext(fake);
 
-        await new CancelOrderCommandHandler(db).Handle(new CancelOrderCommand(orderId), CancellationToken.None);
+        await new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(new CancelOrderCommand(orderId), CancellationToken.None);
         Assert.Single(fake.Received);
 
         // WHY: the events were cleared after the first dispatch, so a second save has nothing to send.
@@ -170,7 +170,7 @@ public sealed class CancelOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         await using var db = fixture.CreateDbContext(fake);
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            new CancelOrderCommandHandler(db).Handle(new CancelOrderCommand(orderId), CancellationToken.None));
+            new CancelOrderCommandHandler(db, new CancelOrderCommandValidator()).Handle(new CancelOrderCommand(orderId), CancellationToken.None));
 
         await using var verifyDb = fixture.CreateDbContext(new FakeDispatcher());
         var saved = await verifyDb.Orders.SingleAsync(o => o.Id == orderId);

@@ -14,7 +14,7 @@ public sealed class CompleteReservationTests(ReservationsDatabaseFixture fixture
         var reservationId = await SeedAsync(ReservationStatus.Active);
 
         await using var db = fixture.CreateDbContext();
-        var result = await new CompleteReservationCommandHandler(db).Handle(
+        var result = await new CompleteReservationCommandHandler(db, new CompleteReservationCommandValidator()).Handle(
             new CompleteReservationCommand(reservationId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -29,7 +29,7 @@ public sealed class CompleteReservationTests(ReservationsDatabaseFixture fixture
     public async Task Fails_when_reservation_not_found()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new CompleteReservationCommandHandler(db).Handle(
+        var result = await new CompleteReservationCommandHandler(db, new CompleteReservationCommandValidator()).Handle(
             new CompleteReservationCommand(Guid.NewGuid()), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -63,7 +63,7 @@ public sealed class CompleteReservationTests(ReservationsDatabaseFixture fixture
         }
 
         await using var verifyDb = fixture.CreateDbContext();
-        var result = await new CompleteReservationCommandHandler(verifyDb).Handle(
+        var result = await new CompleteReservationCommandHandler(verifyDb, new CompleteReservationCommandValidator()).Handle(
             new CompleteReservationCommand(reservationId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -77,7 +77,7 @@ public sealed class CompleteReservationTests(ReservationsDatabaseFixture fixture
     {
         await using var db = fixture.CreateDbContext();
         var before = (await db.Reservations.Include(r => r.Seats).SingleAsync(r => r.Id == reservationId)).Status;
-        var result = await new CompleteReservationCommandHandler(db).Handle(
+        var result = await new CompleteReservationCommandHandler(db, new CompleteReservationCommandValidator()).Handle(
             new CompleteReservationCommand(reservationId), CancellationToken.None);
 
         Assert.True(result.IsFailure);

@@ -14,10 +14,11 @@ internal static class ModuleMap
     public static readonly Assembly? Api           = TryLoad("TicketFlow.Api");
     public static readonly Assembly? SharedKernel  = TryLoad("TicketFlow.SharedKernel");
 
+
     private static ModuleAssemblies? TryLoadModule(string name)
     {
         var domain = TryLoad($"TicketFlow.{name}.Domain");
-        var app    = TryLoad($"TicketFlow.{name}.App");
+        var app    = TryLoad($"TicketFlow.{name}.Application");
         var infra  = TryLoad($"TicketFlow.{name}.Infrastructure");
 
         if (domain is null || app is null || infra is null)

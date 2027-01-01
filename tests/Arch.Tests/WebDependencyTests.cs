@@ -1,4 +1,3 @@
-using Microsoft.VisualStudio.TestPlatform.TestHost;
 using NetArchTest.Rules;
 using Xunit;
 
