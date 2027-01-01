@@ -21,7 +21,7 @@ public sealed class ExpireReservationTests(ReservationsDatabaseFixture fixture) 
         }
 
         await using var verifyDb = fixture.CreateDbContext();
-        var result = await new ExpireReservationCommandHandler(verifyDb).Handle(
+        var result = await new ExpireReservationCommandHandler(verifyDb, new ExpireReservationCommandValidator()).Handle(
             new ExpireReservationCommand(reservationId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -36,7 +36,7 @@ public sealed class ExpireReservationTests(ReservationsDatabaseFixture fixture) 
     public async Task Fails_when_reservation_not_found()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new ExpireReservationCommandHandler(db).Handle(
+        var result = await new ExpireReservationCommandHandler(db, new ExpireReservationCommandValidator()).Handle(
             new ExpireReservationCommand(Guid.NewGuid()), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -49,7 +49,7 @@ public sealed class ExpireReservationTests(ReservationsDatabaseFixture fixture) 
         var reservationId = await SeedAsync(ReservationStatus.Active);
 
         await using var db = fixture.CreateDbContext();
-        var result = await new ExpireReservationCommandHandler(db).Handle(
+        var result = await new ExpireReservationCommandHandler(db, new ExpireReservationCommandValidator()).Handle(
             new ExpireReservationCommand(reservationId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -78,7 +78,7 @@ public sealed class ExpireReservationTests(ReservationsDatabaseFixture fixture) 
     private async Task AssertNoOpAsync(Guid reservationId, ReservationStatus status, bool seatsActive)
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new ExpireReservationCommandHandler(db).Handle(
+        var result = await new ExpireReservationCommandHandler(db, new ExpireReservationCommandValidator()).Handle(
             new ExpireReservationCommand(reservationId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);

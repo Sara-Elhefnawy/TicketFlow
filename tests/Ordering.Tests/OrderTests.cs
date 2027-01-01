@@ -9,10 +9,10 @@ namespace TicketFlow.Ordering.Tests;
 
 public class OrderTests
 {
-    private static readonly DateTime _now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
-    private static readonly DateTime _deadline = _now.AddMinutes(10);
+    private static readonly DateTime Now = new(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Deadline = Now.AddMinutes(10);
 
-    private static Result<Order> NewOrder() => Order.Create(Guid.NewGuid(), new Money(100, "EGP"), _deadline, _now);
+    private static Result<Order> NewOrder() => Order.Create(Guid.NewGuid(), new Money(100, "EGP"), Deadline, Now);
 
     [Fact]
     public void Create_starts_pending_and_raises_event()
@@ -26,18 +26,18 @@ public class OrderTests
     [Fact]
     public void Create_with_zero_total_fails()
     {
-        var order = Order.Create(Guid.NewGuid(), new Money(0, "EGP"), _deadline, _now);
+        var order = Order.Create(Guid.NewGuid(), new Money(0, "EGP"), Deadline, Now);
 
         Assert.Equal(OrderErrors.TotalMustBePositive, order.Error);
         Assert.True(order.IsFailure);
     }
 
     [Fact]
-    public void MarkPaid_before_deadline_succeeds_and_raises_event()
+    public void MarkPaid_beforeDeadline_succeeds_and_raises_event()
     {
         var order = NewOrder().Value;
 
-        var result = order.MarkPaid(_now.AddMinutes(5));
+        var result = order.MarkPaid(Now.AddMinutes(5));
 
         Assert.Equal(OrderStatus.Paid, order.Status);
         Assert.True(result.IsSuccess);
@@ -49,7 +49,7 @@ public class OrderTests
     {
         var order = NewOrder().Value;
 
-        var result = order.MarkPaid(_deadline.AddSeconds(1));
+        var result = order.MarkPaid(Deadline.AddSeconds(1));
 
         Assert.True(result.IsFailure);
         Assert.Equal(OrderErrors.PaymentDeadlinePassed, result.Error);
@@ -60,9 +60,9 @@ public class OrderTests
     public void Paying_after_status_expired_fails()
     {
         var order = NewOrder().Value;
-        order.Expire(_deadline);
+        order.Expire(Deadline);
 
-        var result = order.MarkPaid(_deadline.AddSeconds(1));
+        var result = order.MarkPaid(Deadline.AddSeconds(1));
 
         Assert.True(result.IsFailure);
         Assert.Equal(OrderErrors.CannotPayNonPendingOrder, result.Error);
@@ -74,7 +74,7 @@ public class OrderTests
         var order = NewOrder().Value;
         order.Cancel();
 
-        var result = order.MarkPaid(_now);
+        var result = order.MarkPaid(Now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(OrderErrors.CannotPayNonPendingOrder, result.Error);
@@ -84,9 +84,9 @@ public class OrderTests
     public void Paying_twice_fails()
     {
         var order = NewOrder().Value;
-        order.MarkPaid(_now);
+        order.MarkPaid(Now);
 
-        var result = order.MarkPaid(_now);
+        var result = order.MarkPaid(Now);
 
         Assert.True(result.IsFailure);
         Assert.Equal(OrderErrors.CannotPayNonPendingOrder, result.Error);
@@ -96,7 +96,7 @@ public class OrderTests
     public void Cancelling_a_paid_order_fails()
     {
         var order = NewOrder().Value;
-        order.MarkPaid(_now);
+        order.MarkPaid(Now);
 
         var result = order.Cancel();
 
@@ -130,11 +130,11 @@ public class OrderTests
     }
 
     [Fact]
-    public void Expire_before__deadline_fails()
+    public void Expire_before_Deadline_fails()
     {
         var order = NewOrder().Value;
 
-        var result = order.Expire(_now.AddMinutes(5));
+        var result = order.Expire(Now.AddMinutes(5));
 
         Assert.Equal(OrderErrors.PaymentDeadlineNotPassed, result.Error);
         Assert.True(result.IsFailure);
@@ -144,9 +144,9 @@ public class OrderTests
     public void Expiring_a_paid_order_fails()
     {
         var order = NewOrder().Value;
-        order.MarkPaid(_now);
+        order.MarkPaid(Now);
 
-        var result = order.Expire(_deadline.AddMinutes(1));
+        var result = order.Expire(Deadline.AddMinutes(1));
 
         Assert.True(result.IsFailure);
         Assert.Equal(OrderErrors.CannotExpireNonPendingOrder, result.Error);

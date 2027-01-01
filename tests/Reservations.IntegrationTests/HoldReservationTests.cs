@@ -15,7 +15,7 @@ public sealed class HoldReservationTests(ReservationsDatabaseFixture fixture) : 
         var seatIds = new[] { Guid.NewGuid(), Guid.NewGuid() };
 
         await using var db = fixture.CreateDbContext();
-        var result = await new HoldReservationCommandHandler(db).HandleAsync(
+        var result = await new HoldReservationCommandHandler(db, new HoldReservationCommandValidator()).HandleAsync(
             new HoldReservationCommand(Guid.NewGuid(), eventId, seatIds), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -39,7 +39,7 @@ public sealed class HoldReservationTests(ReservationsDatabaseFixture fixture) : 
     {
         await using var db = fixture.CreateDbContext();
         var before = await db.Reservations.CountAsync();
-        var result = await new HoldReservationCommandHandler(db).HandleAsync(
+        var result = await new HoldReservationCommandHandler(db, new HoldReservationCommandValidator()).HandleAsync(
             new HoldReservationCommand(Guid.NewGuid(), Guid.NewGuid(), []), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -55,7 +55,7 @@ public sealed class HoldReservationTests(ReservationsDatabaseFixture fixture) : 
         var seatId = Guid.NewGuid();
         await using var db = fixture.CreateDbContext();
         var before = await db.Reservations.CountAsync();
-        var result = await new HoldReservationCommandHandler(db).HandleAsync(
+        var result = await new HoldReservationCommandHandler(db, new HoldReservationCommandValidator()).HandleAsync(
             new HoldReservationCommand(Guid.NewGuid(), Guid.NewGuid(), [seatId, seatId]), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -74,7 +74,7 @@ public sealed class HoldReservationTests(ReservationsDatabaseFixture fixture) : 
 
         await using var db = fixture.CreateDbContext();
         var before = await db.Reservations.CountAsync();
-        var result = await new HoldReservationCommandHandler(db).HandleAsync(
+        var result = await new HoldReservationCommandHandler(db, new HoldReservationCommandValidator()).HandleAsync(
             new HoldReservationCommand(Guid.NewGuid(), eventId,
                 [Guid.NewGuid(), unavailableSeatId]), CancellationToken.None);
 
@@ -94,8 +94,8 @@ public sealed class HoldReservationTests(ReservationsDatabaseFixture fixture) : 
 
         await using var db1 = fixture.CreateDbContext();
         await using var db2 = fixture.CreateDbContext();
-        var handler1 = new HoldReservationCommandHandler(db1);
-        var handler2 = new HoldReservationCommandHandler(db2);
+        var handler1 = new HoldReservationCommandHandler(db1, new HoldReservationCommandValidator());
+        var handler2 = new HoldReservationCommandHandler(db2, new HoldReservationCommandValidator());
 
         var results = await Task.WhenAll(
             handler1.HandleAsync(command, CancellationToken.None),

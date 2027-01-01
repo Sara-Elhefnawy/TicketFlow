@@ -7,7 +7,7 @@ public sealed class LayerDependencyTests
 {
     public static IEnumerable<object[]> Modules => ModuleMap.All.Select(m => new object[] { m });
 
-    [Theory(Skip = "App/Infrastructure projects not created yet.")]
+    [Theory]
     [MemberData(nameof(Modules))]
     public void Domain_should_not_depend_on_outer_layers(ModuleAssemblies module)
     {

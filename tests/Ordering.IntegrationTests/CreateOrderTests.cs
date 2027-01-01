@@ -152,7 +152,7 @@ public sealed class CreateOrderTests(OrderingDatabaseFixture fixture) : IClassFi
 
     // A new handler and DbContext per call, like a real request.
     private CreateOrderCommandHandler CreateHandler(ReservationDetails? reservation) =>
-        new(fixture.CreateDbContext(), new StubReservationLookup(reservation));
+        new(fixture.CreateDbContext(), new StubReservationLookup(reservation), new CreateOrderCommandValidator());
 
     // WHY a stub, not the fake from Infrastructure: each test decides what the
     // "other module" answers, including "not found".

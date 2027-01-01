@@ -21,10 +21,13 @@ public sealed class EventReader(CatalogDbContext dbContext) : IEventReader
         if (query.VenueId is { } venueId)
             events = events.Where(x => x.VenueId == venueId);
 
-        if (query.Status is { } status)
+        // drafts are always hidden from this list
+        events = events.Where(x => x.Status != EventStatus.Draft);
+        if (!string.IsNullOrWhiteSpace(query.Status))
+        {
+            var status = Enum.Parse<EventStatus>(query.Status, ignoreCase: true);
             events = events.Where(x => x.Status == status);
-        else
-            events = events.Where(x => x.Status != EventStatus.Draft);
+        }
 
         if (query.StartDate is { } date)
         {

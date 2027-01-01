@@ -22,7 +22,7 @@ public sealed class ExpireOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         }
 
         await using var verifyDb = fixture.CreateDbContext();
-        var result = await new ExpireOrderCommandHandler(verifyDb).Handle(
+        var result = await new ExpireOrderCommandHandler(verifyDb, new ExpireOrderCommandValidator()).Handle(
             new ExpireOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -35,7 +35,7 @@ public sealed class ExpireOrderTests(OrderingDatabaseFixture fixture) : IClassFi
     public async Task Fails_when_order_not_found()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new ExpireOrderCommandHandler(db).Handle(
+        var result = await new ExpireOrderCommandHandler(db, new ExpireOrderCommandValidator()).Handle(
             new ExpireOrderCommand(Guid.NewGuid()), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -69,7 +69,7 @@ public sealed class ExpireOrderTests(OrderingDatabaseFixture fixture) : IClassFi
         var orderId = await SeedAsync(OrderStatus.Pending);
 
         await using var db = fixture.CreateDbContext();
-        var result = await new ExpireOrderCommandHandler(db).Handle(
+        var result = await new ExpireOrderCommandHandler(db, new ExpireOrderCommandValidator()).Handle(
             new ExpireOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -82,7 +82,7 @@ public sealed class ExpireOrderTests(OrderingDatabaseFixture fixture) : IClassFi
     private async Task AssertNonPendingAsync(Guid orderId, OrderStatus expectedStatus)
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new ExpireOrderCommandHandler(db).Handle(
+        var result = await new ExpireOrderCommandHandler(db, new ExpireOrderCommandValidator()).Handle(
             new ExpireOrderCommand(orderId), CancellationToken.None);
 
         Assert.True(result.IsFailure);

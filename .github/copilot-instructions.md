@@ -37,8 +37,66 @@
   else's record return the same NotFound, so we never reveal that the id exists.
 - Never read another module's tables or DbContext.
 - Validator rules need .WithMessage() and .WithErrorCode().
-- Don't register handlers (Wolverine arrives with the API layer).
+- Don't register handlers. Wolverine isn't wired up yet; endpoints construct them.
 - For queries, adding one registration line in Add<Module>Module and one error to an existing
   error catalog is allowed. Say which files you edited. Anything else existing: ask first.
 - Tests follow the integration test rules above. Also cover: filters combine, paging and total
   count, ordering tie-break, and the ownership NotFound.
+
+# API endpoint rules
+## Scope
+- Endpoints only expose commands and queries that already have a handler. If one is missing, ask me.
+- Add new files under the API project's Endpoints folder. The only other changes allowed are
+  the ones under "Validators" below. If anything else needs a change, stop and ask me.
+- Work on one module at a time. First list each endpoint (verb, route, request, response, status
+  codes) and wait for my confirmation.
+- System actions get no public endpoint: MarkPaid and Expire. Ask me before exposing
+  Complete or CreateReservationSeat.
+
+## Validators
+- Every command, and every query that takes input, has a FluentValidation validator. Its
+  handler runs it, and its endpoint injects IValidator<T> and passes it to the handler.
+- If a validator is missing, create it next to the command or query, and update that handler
+  to validate first, the same way CreateEventCommandHandler does.
+- Every rule has .WithMessage() and .WithErrorCode(). Only validate input shape (required,
+  length, range, format). Business rules stay in the Domain. If a limit is unclear, ask me.
+- Check that the module's Add<Module>Module registers validators. Add the registration if missing.
+- A query with no input needs no validator.
+
+## Structure
+- FastEndpoints, one endpoint per use case.
+- Folder and namespace: TicketFlow.Api.Endpoints.<Module>.<Entity>.<Action>
+- Files: <Action><Entity>Endpoint.cs and <Action><Entity>Request.cs, both sealed
+  (the request is a record). Copy the naming of the Catalog Events endpoints.
+- Always use a Request record. Never bind a command or query directly from HTTP.
+- Declare the response type: Endpoint<TRequest, TResponse>.
+
+## HandleAsync
+- Only: map request to command/query, call the handler, map the result to HTTP.
+  No business logic, no validation, no DbContext queries.
+- Inject the handler's dependencies (DbContext interface or reader, plus IValidator<T>) and
+  construct the handler with new. Call the method name the handler really has
+  (Handle or HandleAsync).
+- Pass the CancellationToken through.
+- Don't apply defaults in the endpoint. Pass nullable values as they are; the query owns defaults.
+
+## Routes and binding
+- Lowercase plural nouns, no verbs: /api/events, /api/events/{Id}, /api/events/{EventId}/prices
+- GET reads, POST creates, PUT replaces or sets a value, DELETE removes. For a state change
+  that fits none of these (cancel, confirm), use POST /api/<entity>/{Id}/<action>.
+- GET filters are nullable properties marked [property: QueryParam].
+
+## Responses
+- Success: 200 with the value, 201 for a create, 204 when there is nothing to return.
+  Never echo the command or request back.
+- Failure: choose the status from result.Error.Type, never a fixed code. Read the ErrorType enum
+  first: validation = 400, not found = 404, conflict = 409. For any other value, ask me.
+- Add the error with AddError(result.Error!.Message), then Send.ErrorsAsync(status, ct).
+
+## Security
+- Authentication isn't set up yet, so use AllowAnonymous().
+- Never take UserId from the body, route or query string. If a command or query needs a
+  UserId, stop and ask me where it comes from.
+
+## Done
+- The solution builds. Show me the list of files you added and edited.

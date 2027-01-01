@@ -10,7 +10,7 @@ public sealed class CreateVenueTests(CatalogDatabaseFixture fixture) : IClassFix
     public async Task Creates_venue_and_persists_all_fields()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new CreateVenueCommandHandler(db).Handle(
+        var result = await new CreateVenueCommandHandler(db, new CreateVenueCommandValidator()).Handle(
             new CreateVenueCommand("Grand Arena", "Cairo", "Main Street"), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -58,7 +58,7 @@ public sealed class CreateVenueTests(CatalogDatabaseFixture fixture) : IClassFix
     {
         await using var db = fixture.CreateDbContext();
         var before = await db.Venues.CountAsync();
-        var result = await new CreateVenueCommandHandler(db).Handle(
+        var result = await new CreateVenueCommandHandler(db, new CreateVenueCommandValidator()).Handle(
             new CreateVenueCommand(name, city, address), CancellationToken.None);
 
         Assert.True(result.IsFailure);

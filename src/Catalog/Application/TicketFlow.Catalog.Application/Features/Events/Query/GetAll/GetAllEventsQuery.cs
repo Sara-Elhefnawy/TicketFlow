@@ -1,5 +1,3 @@
-using TicketFlow.Catalog.Domain.Enums;
-
 namespace TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
 
 public sealed record GetAllEventsQuery(
@@ -9,9 +7,9 @@ public sealed record GetAllEventsQuery(
     bool? SortDescending,
     DateTime? StartDate,
     Guid? VenueId,
-    EventStatus? Status)
+    string? Status)
 {
-    public const int DefaultPageSize = 20;
+    public const int DefaultPageSize = 10;
     public const int MaxPageSize = 50;
 
     // Defaults live in ONE place, so the handler and the reader can never disagree about them.

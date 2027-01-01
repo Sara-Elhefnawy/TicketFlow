@@ -1,4 +1,5 @@
 using FluentValidation;
+using TicketFlow.Catalog.Domain.Enums;
 
 namespace TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
 
@@ -13,9 +14,12 @@ public sealed class GetAllEventsQueryValidator : AbstractValidator<GetAllEventsQ
             .WithMessage("Page size must be greater than 0.").WithErrorCode("INVALID_PAGE_SIZE");
 
         RuleFor(q => q.PageSize).LessThanOrEqualTo(GetAllEventsQuery.MaxPageSize).When(q => q.PageSize.HasValue)
-            .WithMessage("Page size cannot exceed 50.").WithErrorCode("INVALID_PAGE_SIZE");
+            .WithMessage($"Page size cannot exceed {GetAllEventsQuery.MaxPageSize}.").WithErrorCode("INVALID_PAGE_SIZE");
 
-        RuleFor(q => q.Status).IsInEnum().When(q => q.Status.HasValue).WithMessage("Invalid event status.")
-            .WithErrorCode("INVALID_STATUS");
+        RuleFor(x => x.Status)
+            .Must(s => Enum.TryParse(s, ignoreCase: true, out EventStatus v)
+                       && Enum.IsDefined(v)
+                       && v != EventStatus.Draft).When(x => !string.IsNullOrWhiteSpace(x.Status))
+            .WithMessage("Invalid event status.").WithErrorCode("INVALID_STATUS");
     }
 }

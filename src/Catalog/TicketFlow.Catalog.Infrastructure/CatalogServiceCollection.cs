@@ -5,10 +5,11 @@ using Microsoft.Extensions.DependencyInjection;
 using TicketFlow.Catalog.Application;
 using TicketFlow.Catalog.Application.Features.Events.Query.GetAll;
 using TicketFlow.Catalog.Application.Readers;
+using TicketFlow.Catalog.Infrastructure.Persistence;
 using TicketFlow.Catalog.Infrastructure.Readers;
 using TicketFlow.SharedKernel.Infrastructure.Interceptors;
 
-namespace TicketFlow.Catalog.Infrastructure.Persistence;
+namespace TicketFlow.Catalog.Infrastructure;
 
 public static class CatalogServiceCollection
 {

@@ -14,7 +14,7 @@ public sealed class CreateSeatTests(CatalogDatabaseFixture fixture) : IClassFixt
         var venueId = await SeedVenueAsync();
         await using var db = fixture.CreateDbContext();
 
-        var result = await new CreateSeatCommandHandler(db).Handle(
+        var result = await new CreateSeatCommandHandler(db, new CreateSeatCommandValidator()).Handle(
             new CreateSeatCommand(venueId, "  a1 ", 12, "VIP"), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
@@ -31,7 +31,7 @@ public sealed class CreateSeatTests(CatalogDatabaseFixture fixture) : IClassFixt
         await using var db = fixture.CreateDbContext();
         var before = await db.Seats.CountAsync();
 
-        var result = await new CreateSeatCommandHandler(db).Handle(
+        var result = await new CreateSeatCommandHandler(db, new CreateSeatCommandValidator()).Handle(
             new CreateSeatCommand(Guid.NewGuid(), "A", 1, "VIP"), CancellationToken.None);
 
         Assert.True(result.IsFailure);
@@ -46,13 +46,13 @@ public sealed class CreateSeatTests(CatalogDatabaseFixture fixture) : IClassFixt
         var venueId = await SeedVenueAsync();
         await using (var db = fixture.CreateDbContext())
         {
-            var first = await new CreateSeatCommandHandler(db).Handle(
+            var first = await new CreateSeatCommandHandler(db, new CreateSeatCommandValidator()).Handle(
                 new CreateSeatCommand(venueId, "a1", 12, "VIP"), CancellationToken.None);
             Assert.True(first.IsSuccess);
         }
 
         await using var secondDb = fixture.CreateDbContext();
-        var second = await new CreateSeatCommandHandler(secondDb).Handle(
+        var second = await new CreateSeatCommandHandler(secondDb, new CreateSeatCommandValidator()).Handle(
             new CreateSeatCommand(venueId, " A1 ", 12, "VIP"), CancellationToken.None);
 
         Assert.True(second.IsFailure);
@@ -117,7 +117,7 @@ public sealed class CreateSeatTests(CatalogDatabaseFixture fixture) : IClassFixt
     private async Task<Guid> SeedVenueAsync()
     {
         await using var db = fixture.CreateDbContext();
-        var result = await new CreateVenueCommandHandler(db).Handle(
+        var result = await new CreateVenueCommandHandler(db, new CreateVenueCommandValidator()).Handle(
             new CreateVenueCommand("Arena", "Cairo", "Street"), CancellationToken.None);
         Assert.True(result.IsSuccess);
         return result.Value;
